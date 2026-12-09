@@ -2,8 +2,9 @@ import type { Metadata, Viewport } from "next";
 import { Inter, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import { SITE_NAME, siteUrl } from "@/lib/site";
-import { getSource } from "@/lib/ipo-data";
-import { Navbar } from "@/components/nav/Navbar";
+import { getAllIpos, getSource } from "@/lib/ipo-data";
+import { toSearchItem } from "@/lib/search";
+import { HeaderBar } from "@/components/nav/HeaderBar";
 import { ScrollDownHint } from "@/components/ScrollHints";
 import { RoutePrefetcher } from "@/components/nav/Prefetch";
 import { RouteProgress } from "@/components/nav/RouteProgress";
@@ -28,8 +29,10 @@ export const metadata: Metadata = {
 /** Runs before first paint: explicit choice from localStorage, else the OS preference. Avoids a theme flash. */
 const THEME_SCRIPT = `try{var t=localStorage.getItem("theme");if(t!=="light"&&t!=="dark")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.dataset.theme=t}catch(e){}`;
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default async function RootLayout({ children }: LayoutProps<"/">) {
   const source = getSource();
+  const { ipos, available } = await getAllIpos();
+  const searchItems = ipos.map(toSearchItem);
   return (
     <html lang="en-IN" data-scroll-behavior="smooth" suppressHydrationWarning className={`${inter.variable} ${mono.variable} h-full antialiased`}>
       <head>
@@ -43,7 +46,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <a href="#main" className="sr-only z-[60] rounded-full bg-accent px-4 py-2 text-accent-fg focus:not-sr-only focus:fixed focus:left-4 focus:top-4">
             Skip to content
           </a>
-          <Navbar name={SITE_NAME} />
+          <HeaderBar name={SITE_NAME} items={searchItems} available={available} />
           <ScrollDownHint />
           <RoutePrefetcher />
           <RouteProgress />

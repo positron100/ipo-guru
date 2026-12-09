@@ -46,7 +46,7 @@ export function FeaturedMover({ ipo, rank, of }: { ipo: Ipo; rank: number; of: n
   const v = ipo.gmp!.value;
   const t = toneOf(v);
   return (
-    <GlowCard as={WarmLink} warm href={`/ipo/${ipo.slug}`} tilt={false} className={`enter group grid cursor-pointer gap-6 p-5 sm:gap-10 sm:p-10 lg:grid-cols-[1.25fr_1fr] lg:gap-16 lg:p-14 ${idle(ipo) ? "" : "breathe-card"}`} style={css({ "--i": 2 })}>
+    <GlowCard as={WarmLink} warm href={`/ipo/${ipo.slug}`} tilt={false} className={`group grid cursor-pointer gap-6 p-5 sm:gap-10 sm:p-10 lg:grid-cols-[1.25fr_1fr] lg:gap-16 lg:p-14 ${idle(ipo) ? "" : "breathe-card"}`}>
       <div className="flex flex-col justify-between gap-6 sm:gap-10">
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
           <span className="t-caption flex items-center gap-2"><Icon name="bolt" size={14} className="jiggle" />Top GMP mover · {rank} of {of}</span>
@@ -98,7 +98,7 @@ export function MoverCard({ ipo, rank, maxGain, index }: { ipo: Ipo; rank: numbe
   const v = ipo.gmp!.value;
   const t = toneOf(v);
   return (
-    <GlowCard as={WarmLink} warm href={`/ipo/${ipo.slug}`} className={`${index < 4 ? "enter" : "reveal"} group flex cursor-pointer flex-col gap-5 p-5 sm:gap-6 sm:p-7 lg:p-8`} style={css({ "--i": 3 + index })}>
+    <GlowCard as={WarmLink} warm href={`/ipo/${ipo.slug}`} className="group flex h-full cursor-pointer flex-col gap-5 p-5 sm:gap-6 sm:p-7 lg:p-8">
       <div className="kid flex items-start justify-between gap-3" style={css({ "--i": index, "--c": 0 })}>
         <div className="min-w-0">
           <div className="t-caption num">#{String(rank).padStart(2, "0")}</div>
@@ -133,8 +133,8 @@ export function MoverCard({ ipo, rank, maxGain, index }: { ipo: Ipo; rank: numbe
 }
 
 /** Market-level summary tile. */
-export const SummaryTile = ({ label, value, sub, index }: { label: string; value: React.ReactNode; sub: React.ReactNode; index: number }) => (
-  <GlassCard className="enter p-4 sm:p-6 lg:p-8" style={css({ "--i": index })}>
+export const SummaryTile = ({ label, value, sub }: { label: string; value: React.ReactNode; sub: React.ReactNode; index?: number }) => (
+  <GlassCard className="h-full p-4 sm:p-6 lg:p-8">
     <p className="t-caption">{label}</p>
     <p className="t-metric mt-3 text-2xl sm:mt-4 sm:text-4xl lg:text-5xl">{value}</p>
     <p className="t-small mt-2 text-faint sm:mt-3">{sub}</p>

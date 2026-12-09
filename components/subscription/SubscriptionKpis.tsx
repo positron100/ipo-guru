@@ -4,8 +4,7 @@ import { GlowCard } from "@/components/glass/Glass";
 import { Icon } from "@/components/Icon";
 import { CountUp } from "@/components/CountUp";
 import { BreathingArrow } from "@/components/Breathing";
-
-const css = (o: Record<string, string | number>) => o as React.CSSProperties;
+import { CardItem, CardStagger } from "@/components/motion/CardStagger";
 
 /**
  * Headline cards: latest multiple dominates; change since the previous reported day and a plain support label are secondary.
@@ -16,22 +15,20 @@ const css = (o: Record<string, string | number>) => o as React.CSSProperties;
  */
 export function SubscriptionKpis({ kpis }: { kpis: Kpi[] }) {
   return (
-    <div className="grid grid-cols-2 max-sm:gap-px max-sm:overflow-hidden max-sm:rounded-[var(--radius-panel)] max-sm:border max-sm:border-line max-sm:bg-[var(--border)] max-sm:shadow-[var(--shadow-sm)] sm:gap-4 lg:grid-cols-4 lg:gap-6">
+    <CardStagger inView className="grid grid-cols-2 max-sm:gap-px max-sm:overflow-hidden max-sm:rounded-[var(--radius-panel)] max-sm:border max-sm:border-line max-sm:bg-[var(--border)] max-sm:shadow-[var(--shadow-sm)] sm:gap-4 lg:grid-cols-4 lg:gap-6">
       {kpis.map((k, i) => {
         const primary = i === 0;
         const lone = !primary && i === kpis.length - 1 && i % 2 === 1;
         const wide = primary || lone;
         const up = k.delta !== null && k.delta > 0.0049, down = k.delta !== null && k.delta < -0.0049;
         return (
+          <CardItem key={k.key} className={wide ? "col-span-2 lg:col-span-1" : "max-sm:min-h-[10.5rem]"}>
           <GlowCard
-            key={k.key}
             className={[
-              "enter group flex flex-col justify-between gap-3 p-4 sm:gap-6 sm:p-6 lg:p-7",
+              "group flex h-full flex-col justify-between gap-3 p-4 sm:gap-6 sm:p-6 lg:p-7",
               "max-sm:rounded-none max-sm:border-0 max-sm:bg-[var(--surface-strong)] max-sm:shadow-none max-sm:active:!transform-none",
-              wide ? "col-span-2 lg:col-span-1" : "max-sm:min-h-[10.5rem]",
               primary ? "bg-gradient-to-br from-accent/10 to-transparent" : "",
             ].join(" ")}
-            style={css({ "--i": i })}
           >
             <div className="flex items-center justify-between gap-3">
               <p className="t-caption">{k.label}</p>
@@ -52,8 +49,9 @@ export function SubscriptionKpis({ kpis }: { kpis: Kpi[] }) {
               </div>
             </div>
           </GlowCard>
+          </CardItem>
         );
       })}
-    </div>
+    </CardStagger>
   );
 }

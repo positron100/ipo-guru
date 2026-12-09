@@ -11,6 +11,7 @@ import { CtaArrow } from "@/components/Breathing";
 import { Typewriter } from "@/components/Typewriter";
 import { Spotlight } from "@/components/Spotlight";
 import { WarmIdle } from "@/components/nav/Prefetch";
+import { CardItem, CardPop, CardStagger } from "@/components/motion/CardStagger";
 
 // IPO Guru's free plan permits one request per minute. Keep its collection fetch cached
 // in the data layer, but do not fan it out across static-build workers.
@@ -73,18 +74,24 @@ export default async function Home() {
             </Link></Magnetic>
           </div>
         </div>
-        {spotlight && <Spotlight ipo={spotlight} />}
+        {spotlight && (
+          <CardPop delay={0.08} className="h-full">
+            <Spotlight ipo={spotlight} />
+          </CardPop>
+        )}
       </section>
 
-      <div className="mt-10 grid grid-cols-2 gap-3 sm:mt-14 sm:gap-4 lg:mt-20 lg:grid-cols-4 lg:gap-6">
-        {stats.map((s, k) => (
-          <GlassCard key={s.label} className="enter p-4 sm:p-6 lg:p-8" style={{ "--i": 4 + k } as React.CSSProperties}>
-            <p className="t-caption">{s.label}</p>
-            <p className="t-metric mt-3 text-4xl sm:mt-4 sm:text-5xl lg:text-6xl">{s.value}</p>
-            <p className="t-small mt-2 text-faint sm:mt-3 lg:truncate">{s.sub}</p>
-          </GlassCard>
+      <CardStagger delay={0.1} className="mt-10 grid grid-cols-2 gap-3 sm:mt-14 sm:gap-4 lg:mt-20 lg:grid-cols-4 lg:gap-6">
+        {stats.map((s) => (
+          <CardItem key={s.label}>
+            <GlassCard className="h-full p-4 sm:p-6 lg:p-8">
+              <p className="t-caption">{s.label}</p>
+              <p className="t-metric mt-3 text-4xl sm:mt-4 sm:text-5xl lg:text-6xl">{s.value}</p>
+              <p className="t-small mt-2 text-faint sm:mt-3 lg:truncate">{s.sub}</p>
+            </GlassCard>
+          </CardItem>
         ))}
-      </div>
+      </CardStagger>
 
       <div className="enter mt-8 sm:mt-14" style={{ "--i": 8 } as React.CSSProperties}><Disclaimer /></div>
 

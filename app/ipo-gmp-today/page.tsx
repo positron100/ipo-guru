@@ -5,6 +5,7 @@ import { Disclaimer, Empty, Section } from "@/components/ui";
 import { FeaturedMover, MoverCard, SummaryTile } from "@/components/GmpMovers";
 import { Fresh } from "@/components/Fresh";
 import { WarmIdle } from "@/components/nav/Prefetch";
+import { CardItem, CardPop, CardStagger } from "@/components/motion/CardStagger";
 import { toRow } from "@/lib/rows";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { JsonLd } from "@/components/JsonLd";
@@ -91,23 +92,25 @@ export default async function Page() {
         </p>
       </header>
 
-      <div className="enter mt-6 grid grid-cols-2 gap-3 sm:mt-10 sm:gap-4 lg:grid-cols-4 lg:gap-6" style={css({ "--i": 3 })}>
-        <SummaryTile index={3} label={fallback ? "Closed, reporting GMP" : "Reporting GMP"} value={pool.length} sub={fallback ? "no open or upcoming IPO has a GMP" : "open + upcoming IPOs"} />
-        <SummaryTile
+      <CardStagger delay={0.08} className="mt-6 grid grid-cols-2 gap-3 sm:mt-10 sm:gap-4 lg:grid-cols-4 lg:gap-6">
+        <CardItem><SummaryTile index={3} label={fallback ? "Closed, reporting GMP" : "Reporting GMP"} value={pool.length} sub={fallback ? "no open or upcoming IPO has a GMP" : "open + upcoming IPOs"} /></CardItem>
+        <CardItem><SummaryTile
           index={4}
           label="Average GMP"
           value={<span className={avg === null ? "" : TONE_TEXT[toneOf(avg)]}>{avg === null ? "–" : pct(avg)}</span>}
           sub="of upper band, across those IPOs"
-        />
-        <SummaryTile index={5} label="Premium / discount" value={<>{up} <span className="text-faint">/</span> {down}</>} sub={`${gains.length - up - down} flat`} />
-        <SummaryTile index={6} label="Highest" value={top ? <span className={TONE_TEXT[toneOf(top.g)]}>{pct(top.g)}</span> : "–"} sub={top?.i.name ?? "no GMP reported"} />
-      </div>
+        /></CardItem>
+        <CardItem><SummaryTile index={5} label="Premium / discount" value={<>{up} <span className="text-faint">/</span> {down}</>} sub={`${gains.length - up - down} flat`} /></CardItem>
+        <CardItem><SummaryTile index={6} label="Highest" value={top ? <span className={TONE_TEXT[toneOf(top.g)]}>{pct(top.g)}</span> : "–"} sub={top?.i.name ?? "no GMP reported"} /></CardItem>
+      </CardStagger>
 
       <div className="enter mt-6 sm:mt-10" style={css({ "--i": 4 })}><Disclaimer /></div>
 
       {top ? (
         <Section title={fallback ? "Top recent GMP" : "Top GMP mover"} note="Ranked by estimated gain: GMP ÷ upper band.">
-          <FeaturedMover ipo={top.i} rank={1} of={pool.length} />
+          <CardPop inView>
+            <FeaturedMover ipo={top.i} rank={1} of={pool.length} />
+          </CardPop>
         </Section>
       ) : (
         <Section title="Top GMP mover"><Empty>No IPO is reporting a GMP right now.</Empty></Section>
@@ -115,9 +118,13 @@ export default async function Page() {
 
       {movers.length > 0 && (
         <Section title="Next movers" note="Next biggest estimated gains; the bar compares each with the leader.">
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6">
-            {movers.map((m, k) => <MoverCard key={m.i.slug} ipo={m.i} rank={k + 2} maxGain={maxGain} index={k} />)}
-          </div>
+          <CardStagger inView className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6">
+            {movers.map((m, k) => (
+              <CardItem key={m.i.slug}>
+                <MoverCard ipo={m.i} rank={k + 2} maxGain={maxGain} index={k} />
+              </CardItem>
+            ))}
+          </CardStagger>
         </Section>
       )}
 

@@ -8,6 +8,7 @@ import { GmpBlock } from "@/components/Gmp";
 import { Icon } from "@/components/Icon";
 import { ClosingClock, CtaArrow } from "@/components/Breathing";
 import { InView } from "@/components/motion/InView";
+import { CardItem, CardStagger } from "@/components/motion/CardStagger";
 
 const BADGE: Record<IpoStatus, string> = {
   upcoming: "bg-info-soft text-info",
@@ -29,7 +30,8 @@ const boardLabel = (b: Ipo["board"]) => (b === "SME" ? "SME" : b === "MAINBOARD"
 export function IpoCard({ ipo, featured = false, index = 0 }: { ipo: Ipo; featured?: boolean; index?: number }) {
   const board = boardLabel(ipo.board);
   return (
-    <GlowCard as={WarmLink} warm href={`/ipo/${ipo.slug}`} className={`${index < 4 ? "enter" : "reveal"} group flex cursor-pointer flex-col gap-5 p-5 sm:gap-6 sm:p-6 lg:p-7 ${featured ? "sm:col-span-2 lg:p-8" : ""}`} style={{ "--i": index } as React.CSSProperties}>
+    <CardItem className={featured ? "sm:col-span-2" : ""}>
+    <GlowCard as={WarmLink} warm href={`/ipo/${ipo.slug}`} className={`group flex h-full cursor-pointer flex-col gap-5 p-5 sm:gap-6 sm:p-6 lg:p-7 ${featured ? "lg:p-8" : ""}`}>
       <div className="kid flex items-start justify-between gap-3" style={{ "--i": index, "--c": 0 } as React.CSSProperties}>
         <div className="min-w-0">
           <h3 className={`${featured ? "text-2xl" : "text-lg"} font-semibold leading-snug tracking-tight`}>
@@ -51,6 +53,7 @@ export function IpoCard({ ipo, featured = false, index = 0 }: { ipo: Ipo; featur
 
       {ipo.gmp?.updatedAt && <div className="sr-only">GMP updated {shortIST(ipo.gmp.updatedAt)}</div>}
     </GlowCard>
+    </CardItem>
   );
 }
 
@@ -62,7 +65,7 @@ const Stat = ({ label, value, extra }: { label: string; value: string | null; ex
 );
 
 export const CardGrid = ({ children }: { children: React.ReactNode }) => (
-  <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6 2xl:grid-cols-4">{children}</div>
+  <CardStagger inView className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6 2xl:grid-cols-4">{children}</CardStagger>
 );
 
 export const Section = ({ title, children, note, action }: { title: string; children: React.ReactNode; note?: string; action?: { href: string; label: string } }) => (

@@ -31,6 +31,7 @@ export function Navbar({ name }: { name: string }) {
   const [hover, setHover] = useState<string | null>(null);
   const navBox = useRef<HTMLElement>(null);
   const menuBox = useRef<HTMLElement>(null);
+  const wrapRef = useRef<HTMLDivElement>(null);
   const [menuHover, setMenuHover] = useState<string | null>(null);
 
   useEffect(() => {
@@ -41,8 +42,8 @@ export function Navbar({ name }: { name: string }) {
   }, []);
   useEffect(() => {
     if (!open) return;
-    // a tap anywhere outside the header closes the menu
-    const away = (e: PointerEvent) => { if (!(e.target as Element).closest("header")) setOpen(false); };
+    // a tap anywhere outside the navbar closes the menu
+    const away = (e: PointerEvent) => { if (!wrapRef.current?.contains(e.target as Node)) setOpen(false); };
     document.addEventListener("pointerdown", away);
     const k = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
     window.addEventListener("keydown", k);
@@ -50,10 +51,10 @@ export function Navbar({ name }: { name: string }) {
   }, [open]);
 
   return (
-    <header className="fixed inset-x-0 top-[max(0.75rem,env(safe-area-inset-top))] z-50 px-5 sm:top-4 sm:px-8 lg:px-12 2xl:px-16">
+    <div ref={wrapRef} className="relative min-w-0 flex-1">
       <div
         data-scrolled={scrolled}
-        className="glass nav-glass mx-auto flex max-w-4xl items-center justify-between rounded-full py-2 pl-4 pr-2 lg:py-2.5 lg:pl-5"
+        className="glass nav-glass flex items-center justify-between rounded-full py-2 pl-4 pr-2 lg:py-2.5 lg:pl-5"
       >
         <Link href="/" className="hit group flex items-center gap-2.5 rounded-full py-1 pr-2 font-semibold tracking-tight" aria-label={`${name} home`}>
           <span className="grid size-7 place-items-center rounded-lg bg-gradient-to-br from-accent to-accent-2 text-accent-fg shadow-[0_6px_16px_-6px_var(--accent)] transition-transform duration-300 group-hover:rotate-[-8deg] group-active:scale-90">
@@ -61,7 +62,7 @@ export function Navbar({ name }: { name: string }) {
               <path d="M3 17l6-6 4 4 8-8" /><path d="M15 7h6v6" />
             </svg>
           </span>
-          <span className="text-[0.95rem]">{name}</span>
+          <span className="whitespace-nowrap text-[0.95rem]">{name}</span>
         </Link>
 
         <div className="flex items-center gap-1">
@@ -118,7 +119,7 @@ export function Navbar({ name }: { name: string }) {
             animate="visible"
             exit="exit"
             style={{ transformOrigin: "top right" }}
-            className="glass glass-panel mx-auto mt-2 max-w-4xl bg-[var(--surface-strong)] p-2 sm:hidden"
+            className="glass glass-panel absolute inset-x-0 top-full mt-2 bg-[var(--surface-strong)] p-2 sm:hidden"
           >
             {/* One highlight for the whole menu: it glides to whichever item the pointer is on. */}
             <LiquidIndicator containerRef={menuBox} selector="[data-menu-hover]" watch={menuHover} visible={menuHover !== null} axis="y" inset={8} className="liquid-hover rounded-xl" />
@@ -139,6 +140,6 @@ export function Navbar({ name }: { name: string }) {
           </motion.nav>
         )}
       </AnimatePresence>
-    </header>
+    </div>
   );
 }

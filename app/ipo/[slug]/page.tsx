@@ -17,6 +17,7 @@ import { buildSubscription } from "@/lib/subscription";
 import { Disclaimer, Empty, Section, StatusBadge } from "@/components/ui";
 import { GlassPanel } from "@/components/glass/GlassStatic";
 import { PctPill, gmpText } from "@/components/Gmp";
+import { CardItem, CardPop, CardStagger } from "@/components/motion/CardStagger";
 import type { Ipo } from "@/lib/types";
 
 // Details read the same cached collection at request time. Pre-rendering every
@@ -117,11 +118,17 @@ export default async function Page({ params }: Props) {
         <p className="t-body mt-4 max-w-4xl text-base sm:mt-5 sm:text-lg">{summary(ipo)}</p>
       </header>
 
-      <div className="mt-8 grid gap-3 sm:mt-10 sm:gap-5 sm:grid-cols-6 lg:mt-14 lg:grid-cols-12 lg:gap-6">
-        <Metric label="Price band" icon="tag" size="lg" value={bandLabel} sub="per share" index={2} className="sm:col-span-6 lg:col-span-5" />
-        <Metric label="Lot size" icon="layers" value={ipo.lotSize !== null ? `${ipo.lotSize} shares` : null} sub={d.minInvestment !== null ? `Min. ${rupee(d.minInvestment)}` : null} index={3} className="sm:col-span-3 lg:col-span-3" />
-        <Metric label="Issue size" icon="pie" value={crore(ipo.issueSizeCr)} sub={ipo.freshIssueCr !== null ? `Fresh ${crore(ipo.freshIssueCr)}` : null} index={4} className="sm:col-span-3 lg:col-span-4" />
-      </div>
+      <CardStagger delay={0.06} className="mt-8 grid gap-3 sm:mt-10 sm:gap-5 sm:grid-cols-6 lg:mt-14 lg:grid-cols-12 lg:gap-6">
+        <CardItem className="sm:col-span-6 lg:col-span-5">
+          <Metric label="Price band" icon="tag" size="lg" value={bandLabel} sub="per share" />
+        </CardItem>
+        <CardItem className="sm:col-span-3 lg:col-span-3">
+          <Metric label="Lot size" icon="layers" value={ipo.lotSize !== null ? `${ipo.lotSize} shares` : null} sub={d.minInvestment !== null ? `Min. ${rupee(d.minInvestment)}` : null} />
+        </CardItem>
+        <CardItem className="sm:col-span-3 lg:col-span-4">
+          <Metric label="Issue size" icon="pie" value={crore(ipo.issueSizeCr)} sub={ipo.freshIssueCr !== null ? `Fresh ${crore(ipo.freshIssueCr)}` : null} />
+        </CardItem>
+      </CardStagger>
 
       <div className="mt-6"><Disclaimer /></div>
 
@@ -133,7 +140,9 @@ export default async function Page({ params }: Props) {
               : "No GMP is available for this IPO. It is shown as unavailable, not as zero."}
           </Empty>
         ) : (
-          <GmpHero ipo={ipo} />
+          <CardPop inView>
+            <GmpHero ipo={ipo} />
+          </CardPop>
         )}
       </Section>
 
@@ -163,16 +172,16 @@ export default async function Page({ params }: Props) {
       )}
 
       <Section title="Issue details">
-        <div className="@container"><div className="grid grid-cols-2 gap-3 sm:gap-4 @xl:grid-cols-3 @4xl:grid-cols-4">
-          <Metric size="sm" label="Upper price band" value={rupee(ipo.priceBand.max)} />
-          <Metric size="sm" label="Lower price band" value={rupee(ipo.priceBand.min)} />
-          <Metric size="sm" label="Fresh issue" value={crore(ipo.freshIssueCr)} />
-          <Metric size="sm" label="Offer for sale" value={ipo.offerForSale ? (ipo.offerForSale.cr !== null ? crore(ipo.offerForSale.cr) : ipo.offerForSale.raw) : null} />
-          <Metric size="sm" label="Listing on" value={ipo.listingExchange} />
-          <Metric size="sm" label="Minimum investment" value={rupee(d.minInvestment)} />
-          <Metric size="sm" label="Board" value={board} />
-          <Metric size="sm" label="Issue size" value={crore(ipo.issueSizeCr)} />
-        </div></div>
+        <div className="@container"><CardStagger inView className="grid grid-cols-2 gap-3 sm:gap-4 @xl:grid-cols-3 @4xl:grid-cols-4">
+          <CardItem><Metric size="sm" label="Upper price band" value={rupee(ipo.priceBand.max)} /></CardItem>
+          <CardItem><Metric size="sm" label="Lower price band" value={rupee(ipo.priceBand.min)} /></CardItem>
+          <CardItem><Metric size="sm" label="Fresh issue" value={crore(ipo.freshIssueCr)} /></CardItem>
+          <CardItem><Metric size="sm" label="Offer for sale" value={ipo.offerForSale ? (ipo.offerForSale.cr !== null ? crore(ipo.offerForSale.cr) : ipo.offerForSale.raw) : null} /></CardItem>
+          <CardItem><Metric size="sm" label="Listing on" value={ipo.listingExchange} /></CardItem>
+          <CardItem><Metric size="sm" label="Minimum investment" value={rupee(d.minInvestment)} /></CardItem>
+          <CardItem><Metric size="sm" label="Board" value={board} /></CardItem>
+          <CardItem><Metric size="sm" label="Issue size" value={crore(ipo.issueSizeCr)} /></CardItem>
+        </CardStagger></div>
         <p className="t-small mt-4 text-faint">Minimum investment = upper price band × lot size.</p>
       </Section>
 
@@ -198,14 +207,16 @@ export default async function Page({ params }: Props) {
       {ipo.status === "listed" && (
         <Section title="Listing outcome">
           {ipo.listing.listingPrice !== null ? (
-            <GlassPanel className="grid gap-4 p-5 sm:grid-cols-3 sm:gap-6 sm:p-6">
-              <Out label="Issue price" value={rupee(ipo.listing.issuePrice ?? ipo.priceBand.max)} />
-              <Out label="Listing price" value={rupee(ipo.listing.listingPrice)} />
-              <div>
-                <div className="t-caption">Listing gain</div>
-                <div className="mt-2"><PctPill value={ipo.listing.gainPct} still className="!px-3 !py-1.5 !text-lg" />{ipo.listing.gainPct === null && <span className="text-faint">Not available</span>}</div>
-              </div>
-            </GlassPanel>
+            <CardPop inView>
+              <GlassPanel className="grid gap-4 p-5 sm:grid-cols-3 sm:gap-6 sm:p-6">
+                <Out label="Issue price" value={rupee(ipo.listing.issuePrice ?? ipo.priceBand.max)} />
+                <Out label="Listing price" value={rupee(ipo.listing.listingPrice)} />
+                <div>
+                  <div className="t-caption">Listing gain</div>
+                  <div className="mt-2"><PctPill value={ipo.listing.gainPct} still className="!px-3 !py-1.5 !text-lg" />{ipo.listing.gainPct === null && <span className="text-faint">Not available</span>}</div>
+                </div>
+              </GlassPanel>
+            </CardPop>
           ) : <Empty>The listing price has not been reported for this IPO.</Empty>}
         </Section>
       )}

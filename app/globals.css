@@ -286,6 +286,33 @@ button, summary, [role="radio"], [role="option"], [role="combobox"] { -webkit-ta
     border-color: var(--border-strong);
     box-shadow: var(--shadow-md), inset 0 1px 0 var(--glass-highlight);
   }
+  /* Independent liquid-glass search pill: subtle specular sheen + deeper blur/depth when expanded. */
+  .search-glass::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    background: linear-gradient(135deg, var(--glass-highlight) 0%, transparent 55%);
+    opacity: 0.65;
+  }
+  @media (hover: hover) {
+    .search-glass[data-open="false"]:hover {
+      background: color-mix(in oklab, var(--surface-hover) 78%, transparent);
+      border-color: var(--border-strong);
+    }
+  }
+  .search-glass[data-open="true"] {
+    background: color-mix(in oklab, var(--surface-strong) 82%, transparent);
+    -webkit-backdrop-filter: blur(24px) saturate(1.75);
+    backdrop-filter: blur(24px) saturate(1.75);
+    border-color: color-mix(in oklab, var(--border-strong) 80%, var(--accent) 20%);
+    box-shadow: var(--shadow-lg), 0 0 0 3px var(--accent-soft), inset 0 1px 0 var(--glass-highlight), inset 0 -1px 0 rgb(255 255 255 / 0.05);
+  }
+  .search-results {
+    background: color-mix(in oklab, var(--surface-strong) 90%, transparent);
+    box-shadow: var(--shadow-lg), inset 0 1px 0 var(--glass-highlight);
+  }
   .glass-card { border-radius: var(--radius-card); }
   .glass-panel { border-radius: var(--radius-panel); box-shadow: var(--shadow-md), inset 0 1px 0 var(--glass-highlight); }
 

@@ -14,7 +14,7 @@ export function Spotlight({ ipo }: { ipo: Ipo }) {
   const v = ipo.gmp?.value ?? null;
   const t = toneOf(v);
   return (
-    <GlowCard as={WarmLink} warm href={`/ipo/${ipo.slug}`} tilt={false} className="enter breathe-card group flex h-full cursor-pointer flex-col justify-between gap-6 p-5 sm:min-h-[22rem] sm:gap-8 sm:p-8 lg:p-10" style={{ "--i": 3 } as React.CSSProperties}>
+    <GlowCard as={WarmLink} warm href={`/ipo/${ipo.slug}`} tilt={false} className="breathe-card group flex h-full cursor-pointer flex-col justify-between gap-6 p-5 sm:min-h-[22rem] sm:gap-8 sm:p-8 lg:p-10">
       <div className="flex items-start justify-between gap-4">
         <div className="t-caption flex items-center gap-2"><Icon name="bolt" size={14} className="jiggle" />Spotlight · open now</div>
         <StatusBadge status={ipo.status} />
