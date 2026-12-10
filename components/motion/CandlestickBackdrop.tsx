@@ -22,47 +22,59 @@ interface Candle {
   wickNudgeAt: number;
 }
 
+type Rgba = readonly [number, number, number, number];
+
 interface Palette {
-  bullTop: string;
-  bullBottom: string;
-  bullGlow: string;
-  bullWick: string;
-  bearTop: string;
-  bearBottom: string;
-  bearWick: string;
-  grid: string;
-  maStroke: string;
-  maFillTop: string;
-  maFillBottom: string;
+  bullTop: Rgba;
+  bullBottom: Rgba;
+  bullGlow: Rgba;
+  bullWick: Rgba;
+  bearTop: Rgba;
+  bearBottom: Rgba;
+  bearWick: Rgba;
+  grid: Rgba;
+  maStroke: Rgba;
+  maFillTop: Rgba;
+  maFillBottom: Rgba;
 }
 
 const DARK_PALETTE: Palette = {
-  bullTop: "rgba(216, 180, 254, 0.56)",
-  bullBottom: "rgba(139, 92, 246, 0.34)",
-  bullGlow: "rgba(192, 132, 252, 0.45)",
-  bullWick: "rgba(221, 214, 254, 0.48)",
-  bearTop: "rgba(168, 85, 247, 0.36)",
-  bearBottom: "rgba(134, 25, 143, 0.28)",
-  bearWick: "rgba(240, 171, 252, 0.34)",
-  grid: "rgba(196, 181, 253, 0.08)",
-  maStroke: "rgba(216, 180, 254, 0.38)",
-  maFillTop: "rgba(167, 139, 250, 0.14)",
-  maFillBottom: "rgba(139, 92, 246, 0.0)",
+  bullTop: [216, 180, 254, 0.56],
+  bullBottom: [139, 92, 246, 0.34],
+  bullGlow: [192, 132, 252, 0.45],
+  bullWick: [221, 214, 254, 0.48],
+  bearTop: [168, 85, 247, 0.36],
+  bearBottom: [134, 25, 143, 0.28],
+  bearWick: [240, 171, 252, 0.34],
+  grid: [196, 181, 253, 0.08],
+  maStroke: [216, 180, 254, 0.38],
+  maFillTop: [167, 139, 250, 0.14],
+  maFillBottom: [139, 92, 246, 0],
 };
 
 const LIGHT_PALETTE: Palette = {
-  bullTop: "rgba(124, 58, 237, 0.24)",
-  bullBottom: "rgba(167, 139, 250, 0.16)",
-  bullGlow: "rgba(139, 92, 246, 0.22)",
-  bullWick: "rgba(109, 40, 217, 0.26)",
-  bearTop: "rgba(147, 51, 234, 0.2)",
-  bearBottom: "rgba(192, 38, 211, 0.14)",
-  bearWick: "rgba(162, 28, 175, 0.22)",
-  grid: "rgba(124, 58, 237, 0.06)",
-  maStroke: "rgba(124, 58, 237, 0.24)",
-  maFillTop: "rgba(139, 92, 246, 0.09)",
-  maFillBottom: "rgba(167, 139, 250, 0.0)",
+  bullTop: [124, 58, 237, 0.24],
+  bullBottom: [167, 139, 250, 0.16],
+  bullGlow: [139, 92, 246, 0.22],
+  bullWick: [109, 40, 217, 0.26],
+  bearTop: [147, 51, 234, 0.2],
+  bearBottom: [192, 38, 211, 0.14],
+  bearWick: [162, 28, 175, 0.22],
+  grid: [124, 58, 237, 0.06],
+  maStroke: [124, 58, 237, 0.24],
+  maFillTop: [139, 92, 246, 0.09],
+  maFillBottom: [167, 139, 250, 0],
 };
+
+function lerpRgba(a: Rgba, b: Rgba, t: number): string {
+  if (t <= 0.001) return `rgba(${a[0]}, ${a[1]}, ${a[2]}, ${a[3]})`;
+  if (t >= 0.999) return `rgba(${b[0]}, ${b[1]}, ${b[2]}, ${b[3]})`;
+  const r = Math.round(a[0] + (b[0] - a[0]) * t);
+  const g = Math.round(a[1] + (b[1] - a[1]) * t);
+  const bl = Math.round(a[2] + (b[2] - a[2]) * t);
+  const al = Number((a[3] + (b[3] - a[3]) * t).toFixed(3));
+  return `rgba(${r}, ${g}, ${bl}, ${al})`;
+}
 
 const clamp = (v: number, min: number, max: number) => Math.min(max, Math.max(min, v));
 
@@ -192,7 +204,8 @@ export function CandlestickBackdrop() {
     let trendClock = 0;
     let candleCounter = 0;
     const candles: Candle[] = [];
-    let palette = isDarkTheme() ? DARK_PALETTE : LIGHT_PALETTE;
+    let targetThemeMix = isDarkTheme() ? 1 : 0;
+    let themeMix = targetThemeMix;
     let rafId = 0;
     let lastTime = 0;
     let ready = false;
@@ -310,9 +323,10 @@ export function CandlestickBackdrop() {
       const padTop = height * 0.08;
       const chartH = height * 0.84;
       const toY = (v: number) => padTop + (1 - v) * chartH;
+      const tMix = themeMix;
 
       // Subtle horizontal guide lines
-      ctx.strokeStyle = palette.grid;
+      ctx.strokeStyle = lerpRgba(LIGHT_PALETTE.grid, DARK_PALETTE.grid, tMix);
       ctx.lineWidth = 1;
       for (let g = 1; g <= 4; g++) {
         const gy = Math.round(padTop + (chartH * g) / 5) + 0.5;
@@ -342,7 +356,7 @@ export function CandlestickBackdrop() {
         const lastPt = points[points.length - 1];
         ctx.lineTo(lastPt.x, lastPt.y);
 
-        ctx.strokeStyle = palette.maStroke;
+        ctx.strokeStyle = lerpRgba(LIGHT_PALETTE.maStroke, DARK_PALETTE.maStroke, tMix);
         ctx.lineWidth = 1.5;
         ctx.stroke();
 
@@ -350,8 +364,8 @@ export function CandlestickBackdrop() {
         ctx.lineTo(points[0].x, padTop + chartH);
         ctx.closePath();
         const areaGrad = ctx.createLinearGradient(0, padTop, 0, padTop + chartH);
-        areaGrad.addColorStop(0, palette.maFillTop);
-        areaGrad.addColorStop(1, palette.maFillBottom);
+        areaGrad.addColorStop(0, lerpRgba(LIGHT_PALETTE.maFillTop, DARK_PALETTE.maFillTop, tMix));
+        areaGrad.addColorStop(1, lerpRgba(LIGHT_PALETTE.maFillBottom, DARK_PALETTE.maFillBottom, tMix));
         ctx.fillStyle = areaGrad;
         ctx.fill();
       }
@@ -375,7 +389,9 @@ export function CandlestickBackdrop() {
         const bodyX = cx - bodyW * 0.5;
 
         // Wick
-        ctx.strokeStyle = bullish ? palette.bullWick : palette.bearWick;
+        ctx.strokeStyle = bullish
+          ? lerpRgba(LIGHT_PALETTE.bullWick, DARK_PALETTE.bullWick, tMix)
+          : lerpRgba(LIGHT_PALETTE.bearWick, DARK_PALETTE.bearWick, tMix);
         ctx.lineWidth = 1.25;
         ctx.beginPath();
         ctx.moveTo(cx, yHigh);
@@ -385,17 +401,17 @@ export function CandlestickBackdrop() {
         // Body
         const grad = ctx.createLinearGradient(0, bodyTop, 0, bodyTop + bodyH);
         if (bullish) {
-          grad.addColorStop(0, palette.bullTop);
-          grad.addColorStop(1, palette.bullBottom);
+          grad.addColorStop(0, lerpRgba(LIGHT_PALETTE.bullTop, DARK_PALETTE.bullTop, tMix));
+          grad.addColorStop(1, lerpRgba(LIGHT_PALETTE.bullBottom, DARK_PALETTE.bullBottom, tMix));
         } else {
-          grad.addColorStop(0, palette.bearTop);
-          grad.addColorStop(1, palette.bearBottom);
+          grad.addColorStop(0, lerpRgba(LIGHT_PALETTE.bearTop, DARK_PALETTE.bearTop, tMix));
+          grad.addColorStop(1, lerpRgba(LIGHT_PALETTE.bearBottom, DARK_PALETTE.bearBottom, tMix));
         }
 
         const isExpandingBull = bullish && (i >= activeStart || c.targetClose > c.close + 0.008);
         if (isExpandingBull) {
           ctx.save();
-          ctx.shadowColor = palette.bullGlow;
+          ctx.shadowColor = lerpRgba(LIGHT_PALETTE.bullGlow, DARK_PALETTE.bullGlow, tMix);
           ctx.shadowBlur = 10;
           ctx.fillStyle = grad;
           drawRoundedRect(ctx, bodyX, bodyTop, bodyW, bodyH, 3);
@@ -421,6 +437,11 @@ export function CandlestickBackdrop() {
       }
       const dt = lastTime ? Math.min(0.05, (now - lastTime) / 1000) : 0.016;
       lastTime = now;
+      if (Math.abs(targetThemeMix - themeMix) > 0.002) {
+        themeMix += (targetThemeMix - themeMix) * (1 - Math.exp(-9 * dt));
+      } else {
+        themeMix = targetThemeMix;
+      }
       stepSimulation(dt);
       draw();
       rafId = window.requestAnimationFrame(tick);
@@ -460,8 +481,11 @@ export function CandlestickBackdrop() {
     document.addEventListener("visibilitychange", onVisibility);
 
     const onThemeChange = () => {
-      palette = isDarkTheme() ? DARK_PALETTE : LIGHT_PALETTE;
-      if (reduceQuery.matches) draw();
+      targetThemeMix = isDarkTheme() ? 1 : 0;
+      if (reduceQuery.matches) {
+        themeMix = targetThemeMix;
+        draw();
+      }
     };
     const mo = new MutationObserver(onThemeChange);
     mo.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });

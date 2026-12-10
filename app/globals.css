@@ -392,28 +392,35 @@ button, summary, [role="radio"], [role="option"], [role="combobox"] { -webkit-ta
     backface-visibility: hidden;
     -webkit-backface-visibility: hidden;
   }
-  .candle-bg-gradient {
+  .candle-bg-gradient::before,
+  .candle-bg-gradient::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    transition: opacity 380ms var(--ease-out);
+  }
+  .candle-bg-gradient::before {
+    opacity: 1;
     background:
       radial-gradient(64rem 34rem at 78% 18%, rgb(167 139 250 / 0.24), transparent 68%),
       radial-gradient(48rem 30rem at 18% 12%, rgb(196 181 253 / 0.22), transparent 65%),
       radial-gradient(40rem 26rem at 52% 68%, rgb(232 121 249 / 0.11), transparent 70%),
       linear-gradient(180deg, rgb(243 238 255 / 0.72) 0%, rgb(245 240 255 / 0.52) 50%, rgb(243 238 255 / 0.65) 100%);
   }
-  [data-theme="dark"] .candle-bg-gradient {
+  .candle-bg-gradient::after {
+    opacity: 0;
     background:
       radial-gradient(66rem 36rem at 78% 18%, rgb(139 92 246 / 0.26), transparent 68%),
       radial-gradient(50rem 30rem at 16% 10%, rgb(109 40 217 / 0.28), transparent 65%),
       radial-gradient(42rem 28rem at 54% 72%, rgb(217 70 239 / 0.12), transparent 70%),
       linear-gradient(180deg, rgb(20 12 38 / 0.85) 0%, rgb(14 10 26 / 0.72) 50%, rgb(18 11 34 / 0.82) 100%);
   }
+  [data-theme="dark"] .candle-bg-gradient::before { opacity: 0; }
+  [data-theme="dark"] .candle-bg-gradient::after { opacity: 1; }
   @media (prefers-color-scheme: dark) {
-    :root:not([data-theme="light"]) .candle-bg-gradient {
-      background:
-        radial-gradient(66rem 36rem at 78% 18%, rgb(139 92 246 / 0.26), transparent 68%),
-        radial-gradient(50rem 30rem at 16% 10%, rgb(109 40 217 / 0.28), transparent 65%),
-        radial-gradient(42rem 28rem at 54% 72%, rgb(217 70 239 / 0.12), transparent 70%),
-        linear-gradient(180deg, rgb(20 12 38 / 0.85) 0%, rgb(14 10 26 / 0.72) 50%, rgb(18 11 34 / 0.82) 100%);
-    }
+    :root:not([data-theme="light"]) .candle-bg-gradient::before { opacity: 0; }
+    :root:not([data-theme="light"]) .candle-bg-gradient::after { opacity: 1; }
   }
   .candle-canvas {
     opacity: 0;
@@ -422,22 +429,31 @@ button, summary, [role="radio"], [role="option"], [role="combobox"] { -webkit-ta
   .candle-canvas[data-ready="true"] {
     opacity: 1;
   }
-  .candle-bg-overlay {
+  .candle-bg-overlay::before,
+  .candle-bg-overlay::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    transition: opacity 380ms var(--ease-out);
+  }
+  .candle-bg-overlay::before {
+    opacity: 1;
     background:
       radial-gradient(44rem 28rem at 18% 24%, color-mix(in oklab, var(--bg) 62%, transparent), transparent 72%),
       radial-gradient(ellipse 92% 88% at 50% 50%, transparent 62%, color-mix(in oklab, var(--bg) 42%, transparent) 100%);
   }
-  [data-theme="dark"] .candle-bg-overlay {
+  .candle-bg-overlay::after {
+    opacity: 0;
     background:
       radial-gradient(44rem 28rem at 18% 24%, color-mix(in oklab, var(--bg) 48%, transparent), transparent 72%),
       radial-gradient(ellipse 92% 88% at 50% 50%, transparent 62%, color-mix(in oklab, var(--bg) 48%, transparent) 100%);
   }
+  [data-theme="dark"] .candle-bg-overlay::before { opacity: 0; }
+  [data-theme="dark"] .candle-bg-overlay::after { opacity: 1; }
   @media (prefers-color-scheme: dark) {
-    :root:not([data-theme="light"]) .candle-bg-overlay {
-      background:
-        radial-gradient(44rem 28rem at 18% 24%, color-mix(in oklab, var(--bg) 48%, transparent), transparent 72%),
-        radial-gradient(ellipse 92% 88% at 50% 50%, transparent 62%, color-mix(in oklab, var(--bg) 48%, transparent) 100%);
-    }
+    :root:not([data-theme="light"]) .candle-bg-overlay::before { opacity: 0; }
+    :root:not([data-theme="light"]) .candle-bg-overlay::after { opacity: 1; }
   }
   .glass-card { border-radius: var(--radius-card); }
   .glass-panel { border-radius: var(--radius-panel); box-shadow: var(--shadow-md), inset 0 1px 0 var(--glass-highlight); }
@@ -593,12 +609,12 @@ button, summary, [role="radio"], [role="option"], [role="combobox"] { -webkit-ta
    --------------------------------------------------------------------------- */
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
-::view-transition-group(root) { animation: none; }
-::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
-html[data-theme-transition="to-dark"]::view-transition-old(root) { z-index: 1; }
-html[data-theme-transition="to-dark"]::view-transition-new(root) { z-index: 2; clip-path: circle(0px at var(--reveal-x, 50%) var(--reveal-y, 50%)); }
-html[data-theme-transition="to-light"]::view-transition-old(root) { z-index: 2; clip-path: circle(150vmax at var(--reveal-x, 50%) var(--reveal-y, 50%)); }
-html[data-theme-transition="to-light"]::view-transition-new(root) { z-index: 1; }
+html[data-theme-transition="switching"] body {
+  transition: background-color 360ms var(--ease-out), color 360ms var(--ease-out);
+}
+html[data-theme-transition="switching"] .glass {
+  transition: background-color 360ms var(--ease-out), border-color 360ms var(--ease-out), box-shadow 360ms var(--ease-out);
+}
 
 /* ---------------------------------------------------------------------------
    Scrollbars are hidden everywhere (scrolling stays native). Affordance: <ScrollDownHint> for the page and
