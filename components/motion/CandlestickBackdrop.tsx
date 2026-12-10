@@ -224,13 +224,26 @@ export function CandlestickBackdrop() {
 
     const resize = () => {
       const rect = container.getBoundingClientRect();
-      width = Math.max(1, Math.floor(rect.width));
-      height = Math.max(1, Math.floor(rect.height));
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const nextWidth = Math.max(1, Math.floor(rect.width));
+      const nextHeight = Math.max(1, Math.floor(rect.height));
+
+      if (
+        width > 0 &&
+        height > 0 &&
+        Math.abs(nextWidth - width) < 2 &&
+        Math.abs(nextHeight - height) < 160
+      ) {
+        return;
+      }
+
+      width = nextWidth;
+      height = nextHeight;
+      dpr = Math.min(window.devicePixelRatio || 1, nextWidth < 640 ? 1.5 : 2);
       canvas.width = Math.floor(width * dpr);
       canvas.height = Math.floor(height * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       populate();
+      draw();
     };
 
     const stepSimulation = (dt: number) => {
@@ -478,7 +491,7 @@ export function CandlestickBackdrop() {
     <div
       ref={containerRef}
       aria-hidden="true"
-      className="pointer-events-none fixed inset-0 z-0 select-none overflow-hidden"
+      className="candle-backdrop pointer-events-none z-0 select-none overflow-hidden"
     >
       <div className="candle-bg-gradient absolute inset-0" />
       <canvas ref={canvasRef} className="candle-canvas absolute inset-0 h-full w-full" />

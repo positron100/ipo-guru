@@ -380,6 +380,18 @@ button, summary, [role="radio"], [role="option"], [role="combobox"] { -webkit-ta
     background: linear-gradient(90deg, transparent, var(--accent), transparent);
     animation: shimmer 1.1s ease-in-out infinite;
   }
+  .candle-backdrop {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100vh;
+    height: 100lvh;
+    transform: translate3d(0, 0, 0);
+    -webkit-transform: translate3d(0, 0, 0);
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+  }
   .candle-bg-gradient {
     background:
       radial-gradient(64rem 34rem at 78% 18%, rgb(167 139 250 / 0.24), transparent 68%),
