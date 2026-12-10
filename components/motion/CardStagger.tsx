@@ -4,15 +4,15 @@ import { useEffect, useRef, useState, type ReactNode, type RefObject } from "rea
 import { motion, useReducedMotion, type Variants } from "framer-motion";
 import { ease } from "@/components/motion/tokens";
 
-export const BOUNCE_SPRING = { type: "spring", stiffness: 380, damping: 14, mass: 0.9 } as const;
-export const PANEL_SPRING = { type: "spring", stiffness: 340, damping: 15, mass: 0.85 } as const;
+export const BOUNCE_SPRING = { type: "spring", stiffness: 540, damping: 18, mass: 0.75 } as const;
+export const PANEL_SPRING = { type: "spring", stiffness: 480, damping: 20, mass: 0.75 } as const;
 
 /**
- * Staggered card entrance with elastic spring overshoot (~1.03x) and natural settle,
- * synchronized with IntroOverlay so cards bounce in as the page is uncovered.
+ * Staggered card entrance with crisp elastic spring overshoot (~1.023x) and fast settle,
+ * synchronized with IntroOverlay so cards bounce in right after the reveal completes.
  */
 export const cardBounceItem: Variants = {
-  hidden: { opacity: 0, y: 20, scale: 0.9, rotate: -0.6 },
+  hidden: { opacity: 0, y: 16, scale: 0.89, rotate: -0.5 },
   visible: {
     opacity: 1,
     y: 0,
@@ -22,13 +22,13 @@ export const cardBounceItem: Variants = {
       scale: BOUNCE_SPRING,
       y: BOUNCE_SPRING,
       rotate: BOUNCE_SPRING,
-      opacity: { duration: 0.28, ease: ease.out },
+      opacity: { duration: 0.22, ease: ease.out },
     },
   },
 };
 
 export const cardBounceFlatItem: Variants = {
-  hidden: { opacity: 0, y: 18, scale: 0.92 },
+  hidden: { opacity: 0, y: 14, scale: 0.92 },
   visible: {
     opacity: 1,
     y: 0,
@@ -36,7 +36,7 @@ export const cardBounceFlatItem: Variants = {
     transition: {
       scale: PANEL_SPRING,
       y: PANEL_SPRING,
-      opacity: { duration: 0.28, ease: ease.out },
+      opacity: { duration: 0.22, ease: ease.out },
     },
   },
 };
@@ -46,6 +46,68 @@ const reducedItem: Variants = {
   visible: { opacity: 1, transition: { duration: 0.14 } },
 };
 
+// Module-level singleton coordinator so all mounted components share one observer/listener
+// while the intro overlay is playing, then fire together in a single rAF batch.
+const introSubscribers = new Set<() => void>();
+let introListening = false;
+let introFlushRaf = 0;
+
+function flushIntroSubscribers() {
+  if (introFlushRaf) return;
+  introFlushRaf = window.requestAnimationFrame(() => {
+    introFlushRaf = 0;
+    const cbs = Array.from(introSubscribers);
+    introSubscribers.clear();
+    for (const cb of cbs) cb();
+  });
+}
+
+function subscribeIntroDone(cb: () => void): () => void {
+  introSubscribers.add(cb);
+
+  if (!introListening) {
+    introListening = true;
+    const doc = document.documentElement;
+    const overlay = document.querySelector<HTMLElement>(".intro-overlay");
+
+    const cleanup = () => {
+      introListening = false;
+      overlay?.removeEventListener("animationend", onAnimationEnd);
+      observer.disconnect();
+    };
+
+    const finish = () => {
+      if (doc.dataset.intro === "play") doc.dataset.intro = "done";
+      cleanup();
+      flushIntroSubscribers();
+    };
+
+    const onAnimationEnd = (e: AnimationEvent) => {
+      if (e.target === overlay && (e.animationName === "intro-open" || e.animationName === "intro-gone")) {
+        finish();
+      }
+    };
+
+    const observer = new MutationObserver(() => {
+      if (doc.dataset.intro !== "play") {
+        cleanup();
+        flushIntroSubscribers();
+      }
+    });
+
+    if (overlay && window.getComputedStyle(overlay).visibility === "hidden") {
+      finish();
+    } else {
+      overlay?.addEventListener("animationend", onAnimationEnd);
+      observer.observe(doc, { attributes: true, attributeFilter: ["data-intro"] });
+    }
+  }
+
+  return () => {
+    introSubscribers.delete(cb);
+  };
+}
+
 export function useIntroReady(reduce: boolean | null): boolean {
   const [ready, setReady] = useState(Boolean(reduce));
 
@@ -53,33 +115,13 @@ export function useIntroReady(reduce: boolean | null): boolean {
     if (reduce) return;
     const doc = document.documentElement;
     let raf = 0;
-    let timer = 0;
-
-    const trigger = () => {
-      raf = window.requestAnimationFrame(() => setReady(true));
-    };
 
     if (doc.dataset.intro !== "play") {
-      trigger();
+      raf = window.requestAnimationFrame(() => setReady(true));
       return () => window.cancelAnimationFrame(raf);
     }
 
-    const waitMs = Math.max(0, 1450 - performance.now());
-    timer = window.setTimeout(trigger, waitMs);
-
-    const observer = new MutationObserver(() => {
-      if (doc.dataset.intro !== "play") {
-        window.clearTimeout(timer);
-        trigger();
-      }
-    });
-    observer.observe(doc, { attributes: true, attributeFilter: ["data-intro"] });
-
-    return () => {
-      window.clearTimeout(timer);
-      window.cancelAnimationFrame(raf);
-      observer.disconnect();
-    };
+    return subscribeIntroDone(() => setReady(true));
   }, [reduce]);
 
   return Boolean(reduce) || ready;
@@ -98,23 +140,30 @@ function useEntranceReady(
     const el = ref.current;
     if (!el) return;
 
-    const r = el.getBoundingClientRect();
-    if (r.top < window.innerHeight * 0.98 && r.bottom > 0) {
-      const raf = window.requestAnimationFrame(() => setVisible(true));
-      return () => window.cancelAnimationFrame(raf);
-    }
+    let io: IntersectionObserver | null = null;
+    const raf = window.requestAnimationFrame(() => {
+      const r = el.getBoundingClientRect();
+      if (r.top < window.innerHeight * 0.98 && r.bottom > 0) {
+        setVisible(true);
+        return;
+      }
 
-    const io = new IntersectionObserver(
-      ([entry]) => {
-        if (entry?.isIntersecting) {
-          setVisible(true);
-          io.disconnect();
-        }
-      },
-      { threshold: 0.05, rootMargin: "0px 0px -4% 0px" },
-    );
-    io.observe(el);
-    return () => io.disconnect();
+      io = new IntersectionObserver(
+        ([entry]) => {
+          if (entry?.isIntersecting) {
+            setVisible(true);
+            io?.disconnect();
+          }
+        },
+        { threshold: 0.05, rootMargin: "0px 0px -4% 0px" },
+      );
+      io.observe(el);
+    });
+
+    return () => {
+      window.cancelAnimationFrame(raf);
+      io?.disconnect();
+    };
   }, [reduce, inView, introReady, visible, ref]);
 
   return Boolean(reduce) || (introReady && (!inView || visible));
@@ -123,7 +172,7 @@ function useEntranceReady(
 export function CardStagger({
   children,
   className = "",
-  gap = 0.06,
+  gap = 0.04,
   delay = 0,
   inView = false,
 }: {
@@ -163,10 +212,16 @@ export function CardItem({
   tilt?: boolean;
 }) {
   const reduce = useReducedMotion();
+  const [settled, setSettled] = useState(Boolean(reduce));
+
   return (
     <motion.div
       className={`h-full ${className}`}
       variants={reduce ? reducedItem : tilt ? cardBounceItem : cardBounceFlatItem}
+      style={reduce ? undefined : { willChange: settled ? "auto" : "transform, opacity" }}
+      onAnimationComplete={(def) => {
+        if (def === "visible" && !settled) setSettled(true);
+      }}
     >
       {children}
     </motion.div>
@@ -178,7 +233,7 @@ export function CardPop({
   className = "",
   delay = 0,
   inView = false,
-  y = 18,
+  y = 14,
   scale = 0.91,
   tilt = false,
 }: {
@@ -193,12 +248,14 @@ export function CardPop({
   const reduce = useReducedMotion();
   const ref = useRef<HTMLDivElement>(null);
   const triggered = useEntranceReady(reduce, inView, ref);
+  const [settled, setSettled] = useState(Boolean(reduce));
   const springCfg = tilt ? BOUNCE_SPRING : PANEL_SPRING;
 
   return (
     <motion.div
       ref={ref}
       className={className}
+      style={reduce ? undefined : { willChange: settled ? "auto" : "transform, opacity" }}
       initial={
         reduce
           ? { opacity: 0 }
@@ -218,9 +275,12 @@ export function CardPop({
               scale: { ...springCfg, delay },
               y: { ...springCfg, delay },
               ...(tilt ? { rotate: { ...springCfg, delay } } : {}),
-              opacity: { duration: 0.28, ease: ease.out, delay },
+              opacity: { duration: 0.22, ease: ease.out, delay },
             }
       }
+      onAnimationComplete={() => {
+        if (triggered && !settled) setSettled(true);
+      }}
     >
       {children}
     </motion.div>

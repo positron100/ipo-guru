@@ -27,12 +27,12 @@ export const StatusBadge = ({ status, short = false }: { status: IpoStatus; shor
 const boardLabel = (b: Ipo["board"]) => (b === "SME" ? "SME" : b === "MAINBOARD" ? "Mainboard" : null);
 
 /** The whole card is one link (a real <a> via Next's Link): any click, tap, Enter or middle-click on it opens the IPO. The name only reflects the card's hover/focus. */
-export function IpoCard({ ipo, featured = false, index = 0 }: { ipo: Ipo; featured?: boolean; index?: number }) {
+export function IpoCard({ ipo, featured = false }: { ipo: Ipo; featured?: boolean; index?: number }) {
   const board = boardLabel(ipo.board);
   return (
     <CardItem className={featured ? "sm:col-span-2" : ""}>
     <GlowCard as={WarmLink} warm href={`/ipo/${ipo.slug}`} className={`group flex h-full cursor-pointer flex-col gap-5 p-5 sm:gap-6 sm:p-6 lg:p-7 ${featured ? "lg:p-8" : ""}`}>
-      <div className="kid flex items-start justify-between gap-3" style={{ "--i": index, "--c": 0 } as React.CSSProperties}>
+      <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <h3 className={`${featured ? "text-2xl" : "text-lg"} font-semibold leading-snug tracking-tight`}>
             <span className="line-clamp-2 transition-colors duration-200 group-hover:text-accent group-focus-visible:text-accent group-active:text-accent">{ipo.name}</span>
@@ -43,9 +43,9 @@ export function IpoCard({ ipo, featured = false, index = 0 }: { ipo: Ipo; featur
         <span className="hidden sm:inline-flex"><StatusBadge status={ipo.status} /></span>
       </div>
 
-      <div className="kid" style={{ "--i": index, "--c": 1 } as React.CSSProperties}><GmpBlock ipo={ipo} large={featured} /></div>
+      <div><GmpBlock ipo={ipo} large={featured} /></div>
 
-      <dl className="kid mt-auto grid grid-cols-3 gap-3 border-t border-line pt-4 text-[0.875rem] sm:pt-5 sm:text-[0.9375rem]" style={{ "--i": index, "--c": 2 } as React.CSSProperties}>
+      <dl className="mt-auto grid grid-cols-3 gap-3 border-t border-line pt-4 text-[0.875rem] sm:pt-5 sm:text-[0.9375rem]">
         <Stat label="Upper band" value={rupee(ipo.priceBand.max)} />
         <Stat label="Opens" value={dayMonth(ipo.dates.open)} />
         <Stat label="Closes" value={dayMonth(ipo.dates.close)} extra={ipo.status === "open" ? <ClosingClock close={ipo.dates.close} /> : undefined} />
@@ -65,7 +65,7 @@ const Stat = ({ label, value, extra }: { label: string; value: string | null; ex
 );
 
 export const CardGrid = ({ children }: { children: React.ReactNode }) => (
-  <CardStagger inView gap={0.055} className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6 2xl:grid-cols-4">{children}</CardStagger>
+  <CardStagger inView gap={0.04} className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6 2xl:grid-cols-4">{children}</CardStagger>
 );
 
 export const Section = ({ title, children, note, action }: { title: string; children: React.ReactNode; note?: string; action?: { href: string; label: string } }) => (
