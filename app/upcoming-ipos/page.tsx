@@ -8,6 +8,7 @@ import { breadcrumbLd, isThin } from "@/lib/seo";
 import { siteUrl } from "@/lib/site";
 import { dateTimeIST } from "@/lib/format";
 import { WarmIdle } from "@/components/nav/Prefetch";
+import { CardPop } from "@/components/motion/CardStagger";
 
 // Keep provider data cached, while avoiding static-build fan-out against the
 // provider's one-request-per-minute free-plan limit.
@@ -36,7 +37,7 @@ export default async function Page() {
         IPOs that have been announced but have not opened for subscription yet. Dates and price bands appear once the company or
         exchange publishes them.{available ? ` Data fetched ${dateTimeIST(fetchedAt)}.` : " Data is temporarily unavailable; please try again shortly."}
       </PageHeader>
-      <div className="enter mt-6" style={{ "--i": 1 } as React.CSSProperties}><Disclaimer /></div>
+      <div className="mt-6"><Disclaimer /></div>
       <Section title="With announced details">
         {detailed.length ? (
           <CardGrid>{detailed.map((i, k) => <IpoCard key={i.slug} ipo={i} index={k} />)}</CardGrid>
@@ -44,13 +45,15 @@ export default async function Page() {
       </Section>
       {pending.length > 0 && (
         <Section title="Announced, details pending" note="These companies appear in the data feed but dates and pricing are not available yet.">
-          <GlassCard as="ul" className="divide-y divide-line">
-            {pending.map((i) => (
-              <li key={i.slug} className="flex items-center gap-3 px-5 py-3 text-sm">
-                <span className="size-1.5 rounded-full bg-line-strong" aria-hidden />{i.name}
-              </li>
-            ))}
-          </GlassCard>
+          <CardPop inView>
+            <GlassCard as="ul" className="divide-y divide-line">
+              {pending.map((i) => (
+                <li key={i.slug} className="flex items-center gap-3 px-5 py-3 text-sm">
+                  <span className="size-1.5 rounded-full bg-line-strong" aria-hidden />{i.name}
+                </li>
+              ))}
+            </GlassCard>
+          </CardPop>
         </Section>
       )}
     </>

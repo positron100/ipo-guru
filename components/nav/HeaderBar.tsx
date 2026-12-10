@@ -4,6 +4,8 @@ import { useLayoutEffect, useRef, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { Navbar } from "@/components/nav/Navbar";
 import { SearchPill } from "@/components/nav/SearchPill";
+import { PANEL_SPRING, useIntroReady } from "@/components/motion/CardStagger";
+import { ease } from "@/components/motion/tokens";
 import type { SearchItem } from "@/lib/search";
 
 interface Dims {
@@ -29,6 +31,7 @@ export function HeaderBar({
   const [dims, setDims] = useState<Dims | null>(null);
   const rowRef = useRef<HTMLDivElement>(null);
   const reduce = useReducedMotion();
+  const introReady = useIntroReady(reduce);
 
   const handleOpenChange = (next: boolean) => {
     setAnimated(true);
@@ -104,7 +107,20 @@ export function HeaderBar({
 
   return (
     <header className="fixed inset-x-0 top-[max(0.75rem,env(safe-area-inset-top))] z-50 px-4 sm:top-4 sm:px-8 lg:px-12 2xl:px-16">
-      <div ref={rowRef} className="mx-auto flex w-full max-w-[1184px] items-center justify-center">
+      <motion.div
+        initial={reduce ? false : { opacity: 0, y: -14, scale: 0.94 }}
+        animate={introReady ? { opacity: 1, y: 0, scale: 1 } : { opacity: 0, y: -14, scale: 0.94 }}
+        transition={
+          reduce
+            ? { duration: 0 }
+            : {
+                scale: PANEL_SPRING,
+                y: PANEL_SPRING,
+                opacity: { duration: 0.25, ease: ease.out },
+              }
+        }
+      >
+        <div ref={rowRef} className="mx-auto flex w-full max-w-[1184px] items-center justify-center">
         <motion.div
           initial={false}
           animate={navAnimate}
@@ -126,7 +142,8 @@ export function HeaderBar({
           expandedWidth={dims?.expandedSearch ?? 340}
           transition={coordTransition}
         />
-      </div>
+        </div>
+      </motion.div>
     </header>
   );
 }

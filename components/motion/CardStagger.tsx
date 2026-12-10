@@ -1,43 +1,83 @@
 "use client";
 
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import { motion, useReducedMotion, type Variants } from "framer-motion";
 import { ease } from "@/components/motion/tokens";
 
+export const BOUNCE_SPRING = { type: "spring", stiffness: 380, damping: 14, mass: 0.9 } as const;
+export const PANEL_SPRING = { type: "spring", stiffness: 340, damping: 15, mass: 0.85 } as const;
+
 /**
- * Staggered card entrance modeled on MailPilot's Stagger / Reveal pattern,
+ * Staggered card entrance with elastic spring overshoot (~1.03x) and natural settle,
  * synchronized with IntroOverlay so cards bounce in as the page is uncovered.
  */
 export const cardBounceItem: Variants = {
-  hidden: { opacity: 0, y: 20 },
+  hidden: { opacity: 0, y: 20, scale: 0.9, rotate: -0.6 },
   visible: {
     opacity: 1,
     y: 0,
+    scale: 1,
+    rotate: 0,
     transition: {
-      y: { type: "spring", stiffness: 290, damping: 18, mass: 0.85 },
-      opacity: { duration: 0.36, ease: ease.out },
+      scale: BOUNCE_SPRING,
+      y: BOUNCE_SPRING,
+      rotate: BOUNCE_SPRING,
+      opacity: { duration: 0.28, ease: ease.out },
     },
   },
 };
 
-function useIntroReady(reduce: boolean | null): boolean {
+export const cardBounceFlatItem: Variants = {
+  hidden: { opacity: 0, y: 18, scale: 0.92 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    scale: 1,
+    transition: {
+      scale: PANEL_SPRING,
+      y: PANEL_SPRING,
+      opacity: { duration: 0.28, ease: ease.out },
+    },
+  },
+};
+
+const reducedItem: Variants = {
+  hidden: { opacity: 0 },
+  visible: { opacity: 1, transition: { duration: 0.14 } },
+};
+
+export function useIntroReady(reduce: boolean | null): boolean {
   const [ready, setReady] = useState(Boolean(reduce));
 
   useEffect(() => {
     if (reduce) return;
     const doc = document.documentElement;
-    const waitMs = doc.dataset.intro !== "play" ? 0 : Math.max(0, 1450 - performance.now());
-    const timer = window.setTimeout(() => setReady(true), waitMs);
+    let raf = 0;
+    let timer = 0;
+
+    const trigger = () => {
+      raf = window.requestAnimationFrame(() => setReady(true));
+    };
+
+    if (doc.dataset.intro !== "play") {
+      trigger();
+      return () => window.cancelAnimationFrame(raf);
+    }
+
+    const waitMs = Math.max(0, 1450 - performance.now());
+    timer = window.setTimeout(trigger, waitMs);
+
     const observer = new MutationObserver(() => {
       if (doc.dataset.intro !== "play") {
         window.clearTimeout(timer);
-        setReady(true);
+        trigger();
       }
     });
     observer.observe(doc, { attributes: true, attributeFilter: ["data-intro"] });
 
     return () => {
       window.clearTimeout(timer);
+      window.cancelAnimationFrame(raf);
       observer.disconnect();
     };
   }, [reduce]);
@@ -45,10 +85,45 @@ function useIntroReady(reduce: boolean | null): boolean {
   return Boolean(reduce) || ready;
 }
 
+function useEntranceReady(
+  reduce: boolean | null,
+  inView: boolean,
+  ref: RefObject<HTMLElement | null>,
+): boolean {
+  const introReady = useIntroReady(reduce);
+  const [visible, setVisible] = useState(Boolean(reduce) || !inView);
+
+  useEffect(() => {
+    if (reduce || !inView || !introReady || visible) return;
+    const el = ref.current;
+    if (!el) return;
+
+    const r = el.getBoundingClientRect();
+    if (r.top < window.innerHeight * 0.98 && r.bottom > 0) {
+      const raf = window.requestAnimationFrame(() => setVisible(true));
+      return () => window.cancelAnimationFrame(raf);
+    }
+
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (entry?.isIntersecting) {
+          setVisible(true);
+          io.disconnect();
+        }
+      },
+      { threshold: 0.05, rootMargin: "0px 0px -4% 0px" },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, [reduce, inView, introReady, visible, ref]);
+
+  return Boolean(reduce) || (introReady && (!inView || visible));
+}
+
 export function CardStagger({
   children,
   className = "",
-  gap = 0.08,
+  gap = 0.06,
   delay = 0,
   inView = false,
 }: {
@@ -59,15 +134,15 @@ export function CardStagger({
   inView?: boolean;
 }) {
   const reduce = useReducedMotion();
-  const ready = useIntroReady(reduce);
+  const ref = useRef<HTMLDivElement>(null);
+  const triggered = useEntranceReady(reduce, inView, ref);
 
   return (
     <motion.div
+      ref={ref}
       className={className}
       initial={reduce ? false : "hidden"}
-      animate={inView ? undefined : ready ? "visible" : "hidden"}
-      whileInView={inView && ready && !reduce ? "visible" : undefined}
-      viewport={inView ? { once: true, amount: 0.1 } : undefined}
+      animate={triggered ? "visible" : "hidden"}
       variants={{
         hidden: {},
         visible: { transition: { staggerChildren: gap, delayChildren: delay } },
@@ -78,9 +153,21 @@ export function CardStagger({
   );
 }
 
-export function CardItem({ children, className = "" }: { children: ReactNode; className?: string }) {
+export function CardItem({
+  children,
+  className = "",
+  tilt = true,
+}: {
+  children: ReactNode;
+  className?: string;
+  tilt?: boolean;
+}) {
+  const reduce = useReducedMotion();
   return (
-    <motion.div className={`h-full ${className}`} variants={cardBounceItem}>
+    <motion.div
+      className={`h-full ${className}`}
+      variants={reduce ? reducedItem : tilt ? cardBounceItem : cardBounceFlatItem}
+    >
       {children}
     </motion.div>
   );
@@ -91,26 +178,49 @@ export function CardPop({
   className = "",
   delay = 0,
   inView = false,
+  y = 18,
+  scale = 0.91,
+  tilt = false,
 }: {
   children: ReactNode;
   className?: string;
   delay?: number;
   inView?: boolean;
+  y?: number;
+  scale?: number;
+  tilt?: boolean;
 }) {
   const reduce = useReducedMotion();
-  const ready = useIntroReady(reduce);
+  const ref = useRef<HTMLDivElement>(null);
+  const triggered = useEntranceReady(reduce, inView, ref);
+  const springCfg = tilt ? BOUNCE_SPRING : PANEL_SPRING;
 
   return (
     <motion.div
+      ref={ref}
       className={className}
-      initial={reduce ? false : { opacity: 0, y: 20 }}
-      animate={inView ? undefined : ready ? { opacity: 1, y: 0 } : { opacity: 0, y: 20 }}
-      whileInView={inView && ready && !reduce ? { opacity: 1, y: 0 } : undefined}
-      viewport={inView ? { once: true, amount: 0.1 } : undefined}
-      transition={{
-        y: { type: "spring", stiffness: 290, damping: 18, mass: 0.85, delay },
-        opacity: { duration: 0.36, ease: ease.out, delay },
-      }}
+      initial={
+        reduce
+          ? { opacity: 0 }
+          : { opacity: 0, y, scale, ...(tilt ? { rotate: -0.5 } : {}) }
+      }
+      animate={
+        reduce
+          ? { opacity: 1, transition: { duration: 0.14 } }
+          : triggered
+            ? { opacity: 1, y: 0, scale: 1, ...(tilt ? { rotate: 0 } : {}) }
+            : { opacity: 0, y, scale, ...(tilt ? { rotate: -0.5 } : {}) }
+      }
+      transition={
+        reduce
+          ? { duration: 0.14 }
+          : {
+              scale: { ...springCfg, delay },
+              y: { ...springCfg, delay },
+              ...(tilt ? { rotate: { ...springCfg, delay } } : {}),
+              opacity: { duration: 0.28, ease: ease.out, delay },
+            }
+      }
     >
       {children}
     </motion.div>

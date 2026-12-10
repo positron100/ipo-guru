@@ -1,6 +1,7 @@
 import { dateOnly } from "@/lib/format";
 import { istToday } from "@/lib/ipoguru-normalize";
 import { GlassPanel } from "@/components/glass/GlassStatic";
+import { CardPop } from "@/components/motion/CardStagger";
 
 type Stage = { label: string; date: string | null };
 type State = "done" | "current" | "next" | "unknown";
@@ -21,6 +22,7 @@ export function Timeline({ stages }: { stages: readonly Stage[] }) {
   const progress = reached < 0 ? 0 : (reached / (stages.length - 1)) * 100;
 
   return (
+    <CardPop inView>
     <GlassPanel className="p-5 sm:p-9 lg:p-12">
       <ol className="relative grid gap-6 sm:gap-8 md:grid-cols-6 md:gap-0">
         {/* vertical rail (mobile) */}
@@ -35,7 +37,8 @@ export function Timeline({ stages }: { stages: readonly Stage[] }) {
         {stages.map((s, i) => {
           const st = states[i];
           return (
-            <li key={s.label} className="enter relative flex items-start gap-4 md:flex-col md:items-center md:gap-3 md:text-center" style={{ "--i": i } as React.CSSProperties} aria-current={st === "current" ? "step" : undefined}>
+            <li key={s.label} className="relative" aria-current={st === "current" ? "step" : undefined}>
+              <CardPop inView delay={i * 0.05} y={14} scale={0.9} className="flex items-start gap-4 md:flex-col md:items-center md:gap-3 md:text-center">
               <span
                 className={`relative z-10 grid size-[23px] shrink-0 place-items-center rounded-full border-2 transition-colors ${
                   st === "done" ? "border-accent bg-accent text-accent-fg"
@@ -55,10 +58,12 @@ export function Timeline({ stages }: { stages: readonly Stage[] }) {
                 </div>
                 <span className="sr-only">{st === "done" ? "Completed" : st === "current" ? "Next stage" : st === "next" ? "Upcoming" : ""}</span>
               </div>
+              </CardPop>
             </li>
           );
         })}
       </ol>
     </GlassPanel>
+    </CardPop>
   );
 }

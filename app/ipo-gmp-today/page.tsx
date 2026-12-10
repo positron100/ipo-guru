@@ -29,7 +29,6 @@ export const metadata: Metadata = {
 
 const t = (v: string | null) => (v ? Date.parse(v) : 0);
 const ORDER = { open: 0, upcoming: 1, closed: 2, listed: 3 } as const;
-const css = (o: Record<string, string | number>) => o as React.CSSProperties;
 
 export default async function Page() {
   // IPO Watch is an external, best-effort source. Its temporary outage must not
@@ -72,27 +71,31 @@ export default async function Page() {
       <Breadcrumbs items={[{ name: "Home", path: "/" }, { name: "IPO GMP today" }]} />
 
       <header className="mt-6 grid items-end gap-5 sm:gap-8 lg:grid-cols-[1.4fr_1fr] lg:gap-16">
-        <div>
-          <div className="enter">
+        <CardStagger gap={0.06}>
+          <CardItem tilt={false}>
             {available && fetchedAt ? (
               <Fresh iso={fetchedAt} label="Data updated" className="rounded-full border border-line bg-surface px-3.5 py-2" />
             ) : (
               <span className="t-small inline-flex rounded-full border border-line bg-surface px-3.5 py-2 text-muted">Data temporarily unavailable</span>
             )}
-          </div>
-          <h1 className="t-display enter mt-5 sm:mt-7" style={css({ "--i": 1 })}>
-            IPO GMP{" "}
-            <span className="bg-gradient-to-r from-accent to-accent-2 bg-clip-text text-transparent">today</span>
-          </h1>
-        </div>
-        <p className="t-body enter line-clamp-3 max-w-xl text-base sm:line-clamp-none sm:text-lg lg:pb-3" style={css({ "--i": 2 })}>
-          Grey-market premium is the unofficial extra (or discount) per share at which an IPO trades before listing. Here it is set against
-          each IPO&apos;s upper price band. &ldquo;Est. listing price&rdquo; is simply upper band + GMP, and GMP % is GMP ÷ upper band.
-          Neither is a forecast.
-        </p>
+          </CardItem>
+          <CardItem tilt={false}>
+            <h1 className="t-display mt-5 sm:mt-7">
+              IPO GMP{" "}
+              <span className="bg-gradient-to-r from-accent to-accent-2 bg-clip-text text-transparent">today</span>
+            </h1>
+          </CardItem>
+        </CardStagger>
+        <CardPop delay={0.1} y={18} scale={0.93}>
+          <p className="t-body line-clamp-3 max-w-xl text-base sm:line-clamp-none sm:text-lg lg:pb-3">
+            Grey-market premium is the unofficial extra (or discount) per share at which an IPO trades before listing. Here it is set against
+            each IPO&apos;s upper price band. &ldquo;Est. listing price&rdquo; is simply upper band + GMP, and GMP % is GMP ÷ upper band.
+            Neither is a forecast.
+          </p>
+        </CardPop>
       </header>
 
-      <CardStagger delay={0.08} className="mt-6 grid grid-cols-2 gap-3 sm:mt-10 sm:gap-4 lg:grid-cols-4 lg:gap-6">
+      <CardStagger delay={0.08} gap={0.06} className="mt-6 grid grid-cols-2 gap-3 sm:mt-10 sm:gap-4 lg:grid-cols-4 lg:gap-6">
         <CardItem><SummaryTile index={3} label={fallback ? "Closed, reporting GMP" : "Reporting GMP"} value={pool.length} sub={fallback ? "no open or upcoming IPO has a GMP" : "open + upcoming IPOs"} /></CardItem>
         <CardItem><SummaryTile
           index={4}
@@ -104,11 +107,11 @@ export default async function Page() {
         <CardItem><SummaryTile index={6} label="Highest" value={top ? <span className={TONE_TEXT[toneOf(top.g)]}>{pct(top.g)}</span> : "–"} sub={top?.i.name ?? "no GMP reported"} /></CardItem>
       </CardStagger>
 
-      <div className="enter mt-6 sm:mt-10" style={css({ "--i": 4 })}><Disclaimer /></div>
+      <div className="mt-6 sm:mt-10"><Disclaimer /></div>
 
       {top ? (
         <Section title={fallback ? "Top recent GMP" : "Top GMP mover"} note="Ranked by estimated gain: GMP ÷ upper band.">
-          <CardPop inView>
+          <CardPop inView tilt>
             <FeaturedMover ipo={top.i} rank={1} of={pool.length} />
           </CardPop>
         </Section>
@@ -118,7 +121,7 @@ export default async function Page() {
 
       {movers.length > 0 && (
         <Section title="Next movers" note="Next biggest estimated gains; the bar compares each with the leader.">
-          <CardStagger inView className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6">
+          <CardStagger inView gap={0.06} className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6">
             {movers.map((m, k) => (
               <CardItem key={m.i.slug}>
                 <MoverCard ipo={m.i} rank={k + 2} maxGain={maxGain} index={k} />

@@ -2,6 +2,7 @@ import type { SubscriptionData } from "@/lib/types";
 import { buildInsight, buildSubscription, pickKpis } from "@/lib/subscription";
 import { GlassPanel } from "@/components/glass/GlassStatic";
 import { InView } from "@/components/motion/InView";
+import { CardPop } from "@/components/motion/CardStagger";
 import { SubscriptionKpis } from "./SubscriptionKpis";
 import { SubscriptionChart } from "./SubscriptionChart";
 import type { Series } from "./SubscriptionChart";
@@ -36,9 +37,11 @@ export function SubscriptionSection({ data }: { data: SubscriptionData }) {
           <h3 className="t-h2">Subscription momentum</h3>
           <p className="t-body mt-2 mb-6">Track how investor demand evolved through the issue period.</p>
           <InView>
-            <GlassPanel className="p-5 sm:p-7 lg:p-9">
-              <SubscriptionChart dayLabels={model.dayLabels} series={series} />
-            </GlassPanel>
+            <CardPop inView>
+              <GlassPanel className="p-5 sm:p-7 lg:p-9">
+                <SubscriptionChart dayLabels={model.dayLabels} series={series} />
+              </GlassPanel>
+            </CardPop>
           </InView>
         </div>
       )}
@@ -47,12 +50,20 @@ export function SubscriptionSection({ data }: { data: SubscriptionData }) {
         <h3 className="t-h2">Category-wise subscription</h3>
         <p className="t-body mt-2 mb-6">Exact multiples by investor category and day. The latest day is highlighted.</p>
         <InView className="space-y-4 lg:space-y-5">
-          <SubscriptionMatrix model={model} />
-          <SubscriptionTotal model={model} />
+          <CardPop inView>
+            <div className="space-y-4 lg:space-y-5">
+              <SubscriptionMatrix model={model} />
+              <SubscriptionTotal model={model} />
+            </div>
+          </CardPop>
         </InView>
       </div>
 
-      {insight.lines.length > 0 && <SubscriptionInsight insight={insight} />}
+      {insight.lines.length > 0 && (
+        <CardPop inView>
+          <SubscriptionInsight insight={insight} />
+        </CardPop>
+      )}
     </div>
   );
 }

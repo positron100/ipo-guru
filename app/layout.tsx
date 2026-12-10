@@ -10,6 +10,7 @@ import { RoutePrefetcher } from "@/components/nav/Prefetch";
 import { RouteProgress } from "@/components/nav/RouteProgress";
 import { INTRO_HEAD_SCRIPT, IntroOverlay } from "@/components/OpeningAnimation";
 import { Providers } from "@/components/motion/Providers";
+import { CardPop } from "@/components/motion/CardStagger";
 
 const inter = Inter({ variable: "--font-inter", subsets: ["latin"] });
 const mono = JetBrains_Mono({ variable: "--font-jetbrains", subsets: ["latin"] });
@@ -52,17 +53,19 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
           <RouteProgress />
           <main id="main" className="page flex-1 pb-8 pt-28 sm:pt-36">{children}</main>
           <footer className="page pb-6">
-            <div className="glass glass-panel space-y-2 p-6 text-sm leading-relaxed text-faint lg:p-8">
-              <p>
-                GMP is unofficial, unregulated grey-market sentiment. It can change quickly or be wrong, and it is not investment advice or a
-                guaranteed listing prediction. {SITE_NAME} is not a SEBI-registered adviser.
-              </p>
-              <p>
-                IPO and GMP data sourced from{" "}
-                <a className="link text-muted" href={source.url} rel="noopener">{source.name}</a>. Estimates on this site are our own
-                arithmetic on that data.
-              </p>
-            </div>
+            <CardPop inView y={16} scale={0.94}>
+              <div className="glass glass-panel space-y-2 p-6 text-sm leading-relaxed text-faint lg:p-8">
+                <p>
+                  GMP is unofficial, unregulated grey-market sentiment. It can change quickly or be wrong, and it is not investment advice or a
+                  guaranteed listing prediction. {SITE_NAME} is not a SEBI-registered adviser.
+                </p>
+                <p>
+                  IPO and GMP data sourced from{" "}
+                  <a className="link text-muted" href={source.url} rel="noopener">{source.name}</a>. Estimates on this site are our own
+                  arithmetic on that data.
+                </p>
+              </div>
+            </CardPop>
           </footer>
         </Providers>
       </body>

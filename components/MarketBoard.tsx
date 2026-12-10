@@ -14,6 +14,7 @@ import { LiveCount } from "@/components/LiveCount";
 import { ClosingClock } from "@/components/Breathing";
 import { TONE_TEXT, gmpText, toneOf } from "@/components/Gmp";
 import { duration, ease, spring } from "@/components/motion/tokens";
+import { CardPop, PANEL_SPRING } from "@/components/motion/CardStagger";
 
 type Life = "all" | IpoStatus;
 type Kind = "all" | "MAINBOARD" | "SME";
@@ -167,7 +168,8 @@ export function MarketBoard({ rows }: { rows: Row[] }) {
   return (
     <div data-moving={moving}>
       {/* compact overview */}
-      <GlassPanel className="enter grid grid-cols-2 divide-line sm:grid-cols-3 lg:grid-cols-5 lg:divide-x [&>*]:p-4 sm:[&>*]:p-5 lg:[&>*]:px-7">
+      <CardPop inView scale={0.93}>
+      <GlassPanel className="grid grid-cols-2 divide-line sm:grid-cols-3 lg:grid-cols-5 lg:divide-x [&>*]:p-4 sm:[&>*]:p-5 lg:[&>*]:px-7">
         <Stat dot="bg-gain" label="Live" value={counts.open} />
         <Stat dot="bg-info" label="Upcoming" value={counts.upcoming} />
         <Stat dot="bg-warn" label="Awaiting listing" value={counts.closed} className="border-t border-line sm:border-t-0" />
@@ -190,10 +192,12 @@ export function MarketBoard({ rows }: { rows: Row[] }) {
           ) : <div className="mt-2 text-sm text-faint">No IPO is open</div>}
         </div>
       </GlassPanel>
+      </CardPop>
 
       {/* filters + sort. One control set for every width: on a phone the stage and type controls are two compact sideways rails
           (Pills `rail`), and sort sits beside the result count; from sm: up it is the original single toolbar. */}
-      <div className="enter relative z-20 mt-6 flex flex-col gap-2 sm:mt-8 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-4 sm:gap-y-3" style={{ "--i": 1 } as React.CSSProperties}>
+      <CardPop inView delay={0.05} scale={0.95} className="relative z-20 mt-6 sm:mt-8">
+      <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-4 sm:gap-y-3">
         <div className="flex items-center justify-between gap-2 sm:hidden">
           <Select label="Stage" compact value={life} onChange={(v) => pickLife(v as Life)} options={stageSelect} />
           <div className="flex items-center gap-1.5">
@@ -213,6 +217,7 @@ export function MarketBoard({ rows }: { rows: Row[] }) {
           <DirButton sort={sort} dir={dir} onClick={toggleDir} />
         </div>
       </div>
+      </CardPop>
       <p className="t-small mt-3 whitespace-nowrap text-faint" aria-live="polite" aria-atomic><LiveCount value={visible} /> of {rows.length} IPOs</p>
 
       {/* grouped rows. A filter change keeps the rows that stay (they glide to their new spot), fades the ones that go and
@@ -250,8 +255,17 @@ export function MarketBoard({ rows }: { rows: Row[] }) {
                           <motion.li
                             key={r.slug}
                             layout={glide}
-                            initial={glide ? { opacity: 0, y: 8, scale: 0.985 } : false}
-                            animate={{ opacity: 1, y: 0, scale: 1, transition: { duration: duration.transition, ease: ease.out } }}
+                            initial={glide ? { opacity: 0, y: 14, scale: 0.93 } : false}
+                            animate={{
+                              opacity: 1,
+                              y: 0,
+                              scale: 1,
+                              transition: {
+                                y: PANEL_SPRING,
+                                scale: PANEL_SPRING,
+                                opacity: { duration: 0.25, ease: ease.out },
+                              },
+                            }}
                             exit={glide ? { opacity: 0, y: -6, pointerEvents: "none", scale: 0.98, transition: { duration: duration.interactive, ease: ease.exit } } : undefined}
                             transition={{ layout: spring.flow }}
                           >

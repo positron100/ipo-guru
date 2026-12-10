@@ -313,6 +313,69 @@ button, summary, [role="radio"], [role="option"], [role="combobox"] { -webkit-ta
     background: color-mix(in oklab, var(--surface-strong) 90%, transparent);
     box-shadow: var(--shadow-lg), inset 0 1px 0 var(--glass-highlight);
   }
+  .search-highlight {
+    background: rgb(24 24 27 / 0.055);
+    border: 1px solid rgb(24 24 27 / 0.06);
+    box-shadow: inset 0 1px 0 var(--glass-highlight);
+  }
+  [data-theme="dark"] .search-highlight {
+    background: rgb(255 255 255 / 0.075);
+    border-color: rgb(255 255 255 / 0.08);
+  }
+  .search-highlight[data-source="keyboard"] {
+    background: color-mix(in oklab, var(--accent-soft) 75%, var(--surface-hover));
+    border-color: color-mix(in oklab, var(--accent) 32%, transparent);
+  }
+  @keyframes search-match-in {
+    from { background-color: transparent; }
+    to { background-color: var(--accent-soft); }
+  }
+  .search-match {
+    background: var(--accent-soft);
+    color: var(--accent);
+    border-radius: 4px;
+    padding: 0 2px;
+    margin: 0 -2px;
+    font-weight: inherit;
+    transition: background-color 180ms var(--ease-in-out), color 180ms var(--ease-in-out);
+    animation: search-match-in 180ms var(--ease-out) both;
+  }
+  .search-option {
+    transition: transform 140ms var(--ease-out), color var(--dur-micro) var(--ease-out);
+  }
+  .search-option:active {
+    transform: scale(0.985);
+    transition-duration: 90ms;
+  }
+  .search-option-lead,
+  .search-option-trail {
+    transition: transform var(--dur-interactive) var(--ease-out);
+  }
+  .search-option[data-active] .search-option-lead {
+    transform: translateX(3px);
+  }
+  .search-option[data-active] .search-option-trail {
+    transform: translateX(-2px);
+  }
+  .search-option-meta {
+    transition: color 180ms var(--ease-in-out);
+  }
+  .search-option[data-active] .search-option-meta {
+    color: var(--fg-muted);
+  }
+  .search-option-arrow {
+    opacity: 0;
+    transform: translateX(-4px);
+    transition: opacity 160ms var(--ease-in-out), transform var(--dur-interactive) var(--ease-out), color 160ms var(--ease-in-out);
+  }
+  .search-option[data-active] .search-option-arrow {
+    opacity: 1;
+    transform: translateX(0);
+  }
+  .search-progress-bar {
+    background: linear-gradient(90deg, transparent, var(--accent), transparent);
+    animation: shimmer 1.1s ease-in-out infinite;
+  }
   .glass-card { border-radius: var(--radius-card); }
   .glass-panel { border-radius: var(--radius-panel); box-shadow: var(--shadow-md), inset 0 1px 0 var(--glass-highlight); }
 
@@ -386,8 +449,8 @@ button, summary, [role="radio"], [role="option"], [role="combobox"] { -webkit-ta
   0% { rotate: 0deg; } 25% { rotate: -6deg; } 55% { rotate: 5deg; } 80% { rotate: -2deg; } 100% { rotate: 0deg; }
 }
 @keyframes page-in {
-  from { opacity: 0; transform: translateY(8px); }
-  to { opacity: 1; transform: none; }
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 @keyframes shimmer {
   from { transform: translateX(-100%); }
@@ -407,7 +470,7 @@ button, summary, [role="radio"], [role="option"], [role="combobox"] { -webkit-ta
 }
 
 /* Route change: app/template.tsx remounts this wrapper on every navigation. */
-.page-enter { animation: page-in var(--dur-transition) var(--ease-out) both; }
+.page-enter { animation: page-in var(--dur-interactive) var(--ease-out) both; }
 
 /* Staggered entrance: set `--i` per element (index). Used on blocks, never on text nodes. */
 /* backwards, not both: once finished the element has no running animation, so it is not a backdrop root and floating menus inside it can blur the page behind them. */
@@ -447,6 +510,8 @@ button, summary, [role="radio"], [role="option"], [role="combobox"] { -webkit-ta
     transition-duration: 0.01ms !important;
   }
   .interactive:hover { transform: none; }
+  .search-option:active, .search-option[data-active] .search-option-lead, .search-option[data-active] .search-option-trail, .search-option-arrow { transform: none; }
+  .search-match, .search-progress-bar { animation: none !important; }
   .skeleton::after, .live-dot::after { display: none; }
 }
 

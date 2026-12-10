@@ -105,20 +105,28 @@ export default async function Page({ params }: Props) {
       )}
 
       <Breadcrumbs items={[{ name: "Home", path: "/" }, { name: "IPO GMP today", path: "/ipo-gmp-today" }, { name: ipo.name }]} />
-      <header className="enter mt-5" style={{ "--i": 1 } as React.CSSProperties}>
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
-          <h1 className="t-h1">{ipo.name} IPO GMP</h1>
-          <StatusBadge status={ipo.status} />
-          {board && <span className="t-caption rounded-full border border-line px-2.5 py-1">{board}</span>}
-        </div>
-        <p className="t-small mt-3 text-faint">
-          Data fetched: <time dateTime={fetchedAt}>{dateTimeIST(fetchedAt)}</time>
-          {gmpUpdatedAt && <> · GMP updated: <time dateTime={gmpUpdatedAt}>{dateTimeIST(gmpUpdatedAt)}</time></>}
-        </p>
-        <p className="t-body mt-4 max-w-4xl text-base sm:mt-5 sm:text-lg">{summary(ipo)}</p>
+      <header className="mt-5">
+        <CardStagger gap={0.055}>
+          <CardItem tilt={false}>
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
+              <h1 className="t-h1">{ipo.name} IPO GMP</h1>
+              <StatusBadge status={ipo.status} />
+              {board && <span className="t-caption rounded-full border border-line px-2.5 py-1">{board}</span>}
+            </div>
+          </CardItem>
+          <CardItem tilt={false}>
+            <p className="t-small mt-3 text-faint">
+              Data fetched: <time dateTime={fetchedAt}>{dateTimeIST(fetchedAt)}</time>
+              {gmpUpdatedAt && <> · GMP updated: <time dateTime={gmpUpdatedAt}>{dateTimeIST(gmpUpdatedAt)}</time></>}
+            </p>
+          </CardItem>
+          <CardItem tilt={false}>
+            <p className="t-body mt-4 max-w-4xl text-base sm:mt-5 sm:text-lg">{summary(ipo)}</p>
+          </CardItem>
+        </CardStagger>
       </header>
 
-      <CardStagger delay={0.06} className="mt-8 grid gap-3 sm:mt-10 sm:gap-5 sm:grid-cols-6 lg:mt-14 lg:grid-cols-12 lg:gap-6">
+      <CardStagger delay={0.06} gap={0.06} className="mt-8 grid gap-3 sm:mt-10 sm:gap-5 sm:grid-cols-6 lg:mt-14 lg:grid-cols-12 lg:gap-6">
         <CardItem className="sm:col-span-6 lg:col-span-5">
           <Metric label="Price band" icon="tag" size="lg" value={bandLabel} sub="per share" />
         </CardItem>
@@ -140,7 +148,7 @@ export default async function Page({ params }: Props) {
               : "No GMP is available for this IPO. It is shown as unavailable, not as zero."}
           </Empty>
         ) : (
-          <CardPop inView>
+          <CardPop inView tilt>
             <GmpHero ipo={ipo} />
           </CardPop>
         )}
@@ -150,6 +158,7 @@ export default async function Page({ params }: Props) {
       {/* Rendered only when history is populated (Standard plan, not enabled on the Free MVP). */}
       {ipo.history && ipo.history.length > 0 && (
         <Section title="GMP history">
+          <CardPop inView>
           <GlassPanel className="space-y-5 p-4 sm:space-y-6 sm:p-8">
             <p className="t-small text-faint">Unofficial grey-market readings reported by {ipo.gmp?.source ?? ipo.history[0]?.source ?? "the data provider"}; not exchange data.</p>
             <GmpChart points={ipo.history} />
@@ -168,6 +177,7 @@ export default async function Page({ params }: Props) {
               </table>
             </details>
           </GlassPanel>
+          </CardPop>
         </Section>
       )}
 
@@ -195,10 +205,12 @@ export default async function Page({ params }: Props) {
         {ipo.subscription && buildSubscription(ipo.subscription) ? (
           <SubscriptionSection data={ipo.subscription} />
         ) : ipo.subscriptionTotalX !== null ? (
+          <CardPop inView>
           <GlassPanel className="flex items-baseline gap-3 p-4 sm:p-6">
             <span className="t-metric text-2xl sm:text-3xl">{times(ipo.subscriptionTotalX)}</span>
             <span className="t-body">overall subscription. A category-wise breakdown is not available.</span>
           </GlassPanel>
+          </CardPop>
         ) : (
           <Empty>Subscription figures have not been reported for this IPO.</Empty>
         )}
@@ -223,17 +235,19 @@ export default async function Page({ params }: Props) {
 
       {faq.length > 0 && (
         <Section title="Quick answers">
-          <div className="grid items-start gap-3 lg:grid-cols-2 lg:gap-4">
+          <CardStagger inView gap={0.055} className="grid items-start gap-3 lg:grid-cols-2 lg:gap-4">
             {faq.map((f) => (
-              <details key={f.q} className="glass glass-card group transition-colors open:bg-[var(--surface-hover)]">
-                <summary className="group flex cursor-pointer list-none items-center justify-between gap-4 px-4 py-4 text-[0.9375rem] font-medium sm:px-6 sm:py-5 sm:text-base [&::-webkit-details-marker]:hidden">
-                  {f.q}
-                  <span aria-hidden className="grid size-7 shrink-0 place-items-center rounded-full bg-line text-muted transition-transform duration-300 group-hover:scale-110 group-open:rotate-45">+</span>
-                </summary>
-                <p className="t-body px-4 pb-4 text-[0.875rem] sm:px-6 sm:pb-5 sm:text-[1rem]">{f.a}</p>
-              </details>
+              <CardItem key={f.q} tilt={false}>
+                <details className="glass glass-card group transition-colors open:bg-[var(--surface-hover)]">
+                  <summary className="group flex cursor-pointer list-none items-center justify-between gap-4 px-4 py-4 text-[0.9375rem] font-medium sm:px-6 sm:py-5 sm:text-base [&::-webkit-details-marker]:hidden">
+                    {f.q}
+                    <span aria-hidden className="grid size-7 shrink-0 place-items-center rounded-full bg-line text-muted transition-transform duration-300 group-hover:scale-110 group-open:rotate-45">+</span>
+                  </summary>
+                  <p className="t-body px-4 pb-4 text-[0.875rem] sm:px-6 sm:pb-5 sm:text-[1rem]">{f.a}</p>
+                </details>
+              </CardItem>
             ))}
-          </div>
+          </CardStagger>
         </Section>
       )}
     </>

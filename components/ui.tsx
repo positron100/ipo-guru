@@ -8,7 +8,7 @@ import { GmpBlock } from "@/components/Gmp";
 import { Icon } from "@/components/Icon";
 import { ClosingClock, CtaArrow } from "@/components/Breathing";
 import { InView } from "@/components/motion/InView";
-import { CardItem, CardStagger } from "@/components/motion/CardStagger";
+import { CardItem, CardPop, CardStagger } from "@/components/motion/CardStagger";
 
 const BADGE: Record<IpoStatus, string> = {
   upcoming: "bg-info-soft text-info",
@@ -65,47 +65,53 @@ const Stat = ({ label, value, extra }: { label: string; value: string | null; ex
 );
 
 export const CardGrid = ({ children }: { children: React.ReactNode }) => (
-  <CardStagger inView className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6 2xl:grid-cols-4">{children}</CardStagger>
+  <CardStagger inView gap={0.055} className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6 2xl:grid-cols-4">{children}</CardStagger>
 );
 
 export const Section = ({ title, children, note, action }: { title: string; children: React.ReactNode; note?: string; action?: { href: string; label: string } }) => (
-  <section className="reveal mt-12 sm:mt-16 lg:mt-24">
-    <div className="mb-6 flex flex-col items-start gap-3 sm:flex-row sm:items-end sm:justify-between sm:gap-4 lg:mb-8">
-      <div>
-        <h2 className="t-h2 flex items-center gap-2.5">
-          <span className="h-6 w-1 rounded-full bg-gradient-to-b from-accent to-accent-2" aria-hidden />
-          {title}
-        </h2>
-        {note && <p className="t-small mt-2 pl-3.5 text-faint">{note}</p>}
+  <section className="mt-12 sm:mt-16 lg:mt-24">
+    <CardPop inView y={14} scale={0.94}>
+      <div className="mb-6 flex flex-col items-start gap-3 sm:flex-row sm:items-end sm:justify-between sm:gap-4 lg:mb-8">
+        <div>
+          <h2 className="t-h2 flex items-center gap-2.5">
+            <span className="h-6 w-1 rounded-full bg-gradient-to-b from-accent to-accent-2" aria-hidden />
+            {title}
+          </h2>
+          {note && <p className="t-small mt-2 pl-3.5 text-faint">{note}</p>}
+        </div>
+        {action && (
+          <Link href={action.href} className="hit-text group link t-small inline-flex shrink-0 items-center gap-1.5 font-medium text-muted">{action.label} <CtaArrow size={14} /></Link>
+        )}
       </div>
-      {action && (
-        <Link href={action.href} className="hit-text group link t-small inline-flex shrink-0 items-center gap-1.5 font-medium text-muted">{action.label} <CtaArrow size={14} /></Link>
-      )}
-    </div>
+    </CardPop>
     <InView>{children}</InView>
   </section>
 );
 
 export function Disclaimer() {
   return (
-    <aside role="note" className="glass glass-card flex gap-3 border-warn/25 bg-warn-soft p-4 text-sm sm:gap-4 sm:p-5 sm:text-[0.9375rem] leading-relaxed text-fg lg:px-7">
-      <Icon name="alert" size={20} className="mt-0.5 shrink-0 text-warn" />
-      <p className="text-muted">
-        <strong className="font-semibold text-fg">Grey-market premium (GMP) is unofficial, unregulated sentiment.</strong> It is not published by any exchange or regulator, can change quickly or be wrong,
-        and is not investment advice or a guaranteed listing prediction. Do your own research and read the offer documents.
-      </p>
-    </aside>
+    <CardPop inView y={16} scale={0.93}>
+      <aside role="note" className="glass glass-card flex gap-3 border-warn/25 bg-warn-soft p-4 text-sm sm:gap-4 sm:p-5 sm:text-[0.9375rem] leading-relaxed text-fg lg:px-7">
+        <Icon name="alert" size={20} className="mt-0.5 shrink-0 text-warn" />
+        <p className="text-muted">
+          <strong className="font-semibold text-fg">Grey-market premium (GMP) is unofficial, unregulated sentiment.</strong> It is not published by any exchange or regulator, can change quickly or be wrong,
+          and is not investment advice or a guaranteed listing prediction. Do your own research and read the offer documents.
+        </p>
+      </aside>
+    </CardPop>
   );
 }
 
 export const Empty = ({ children }: { children: React.ReactNode }) => (
-  <p className="rounded-[var(--radius-card)] border border-dashed border-line-strong bg-surface p-8 text-center text-base text-faint sm:p-12">{children}</p>
+  <CardPop inView y={14} scale={0.93}>
+    <p className="rounded-[var(--radius-card)] border border-dashed border-line-strong bg-surface p-8 text-center text-base text-faint sm:p-12">{children}</p>
+  </CardPop>
 );
 
 /** Page title block shared by the list pages. */
 export const PageHeader = ({ title, children }: { title: string; children: React.ReactNode }) => (
-  <div className="enter mt-6">
-    <h1 className="t-h1">{title}</h1>
-    <p className="t-body mt-4 max-w-3xl text-lg">{children}</p>
-  </div>
+  <CardStagger gap={0.06} className="mt-6">
+    <CardItem tilt={false}><h1 className="t-h1">{title}</h1></CardItem>
+    <CardItem tilt={false}><p className="t-body mt-4 max-w-3xl text-lg">{children}</p></CardItem>
+  </CardStagger>
 );
