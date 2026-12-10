@@ -517,7 +517,8 @@ export function CandlestickBackdrop() {
       aria-hidden="true"
       className="candle-backdrop pointer-events-none z-0 select-none overflow-hidden"
     >
-      <div className="candle-bg-gradient absolute inset-0" />
+      <div className="candle-bg-light absolute inset-0" />
+      <div className="candle-bg-dark absolute inset-0" />
       <canvas ref={canvasRef} className="candle-canvas absolute inset-0 h-full w-full" />
       <div className="candle-bg-overlay absolute inset-0" />
     </div>
