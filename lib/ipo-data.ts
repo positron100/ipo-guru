@@ -5,7 +5,6 @@ import { IpoService } from "./ipo-service";
 import type { IpoList } from "./ipo-service";
 import { IpoGuruProvider } from "./providers/ipoguru-provider";
 import { IpoGuruCachedProvider } from "./providers/ipoguru-cache";
-import { withIpoWatchSubscription } from "./providers/hybrid-subscription";
 import { IpoWatchHttpClient } from "./providers/ipowatch/client";
 import { IpoWatchProvider } from "./providers/ipowatch/provider";
 import { ProviderError } from "./providers/types";
@@ -15,12 +14,10 @@ import type { Ipo } from "./types";
 /** Pick the provider from IPO_DATA_PROVIDER. Pages and components only ever see IpoService. */
 export function createProvider(env = ipoConfig()): IpoDataProvider {
   switch (env.provider) {
-    case "ipoguru": {
-      // Production pages must never trigger IPO Guru API calls. The daily cron route is
+    case "ipoguru":
+      // Production pages must never trigger API calls. The daily cron route is
       // the only production code path that instantiates IpoGuruProvider directly.
-      const base = process.env.NODE_ENV === "production" ? new IpoGuruCachedProvider() : new IpoGuruProvider();
-      return withIpoWatchSubscription(base, new IpoWatchHttpClient());
-    }
+      return process.env.NODE_ENV === "production" ? new IpoGuruCachedProvider() : new IpoGuruProvider();
     case "ipowatch": {
       const blocked = scraperBlockReason(env, process.env.NODE_ENV);
       if (blocked) throw new ProviderError("config", blocked);

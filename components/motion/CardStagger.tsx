@@ -62,6 +62,9 @@ function flushIntroSubscribers() {
   });
 }
 
+const INTRO_OPEN_AT_MS = 1250;
+const INTRO_REVEAL_LEAD_MS = 550;
+
 function subscribeIntroDone(cb: () => void): () => void {
   introSubscribers.add(cb);
 
@@ -69,17 +72,26 @@ function subscribeIntroDone(cb: () => void): () => void {
     introListening = true;
     const doc = document.documentElement;
     const overlay = document.querySelector<HTMLElement>(".intro-overlay");
+    let leadTimer = 0;
 
     const cleanup = () => {
       introListening = false;
+      window.clearTimeout(leadTimer);
+      overlay?.removeEventListener("animationstart", onAnimationStart);
       overlay?.removeEventListener("animationend", onAnimationEnd);
       observer.disconnect();
     };
 
     const finish = () => {
-      if (doc.dataset.intro === "play") doc.dataset.intro = "done";
       cleanup();
       flushIntroSubscribers();
+    };
+
+    const onAnimationStart = (e: AnimationEvent) => {
+      if (e.target === overlay && e.animationName === "intro-open") {
+        window.clearTimeout(leadTimer);
+        leadTimer = window.setTimeout(finish, INTRO_REVEAL_LEAD_MS);
+      }
     };
 
     const onAnimationEnd = (e: AnimationEvent) => {
@@ -90,16 +102,21 @@ function subscribeIntroDone(cb: () => void): () => void {
 
     const observer = new MutationObserver(() => {
       if (doc.dataset.intro !== "play") {
-        cleanup();
-        flushIntroSubscribers();
+        finish();
       }
     });
 
     if (overlay && window.getComputedStyle(overlay).visibility === "hidden") {
       finish();
     } else {
+      overlay?.addEventListener("animationstart", onAnimationStart);
       overlay?.addEventListener("animationend", onAnimationEnd);
       observer.observe(doc, { attributes: true, attributeFilter: ["data-intro"] });
+
+      if (performance.now() >= INTRO_OPEN_AT_MS) {
+        const remaining = Math.max(0, INTRO_OPEN_AT_MS + INTRO_REVEAL_LEAD_MS - performance.now());
+        leadTimer = window.setTimeout(finish, remaining);
+      }
     }
   }
 
