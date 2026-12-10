@@ -2,7 +2,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Pills } from "@/components/Pills";
 import { ExpandPill } from "@/components/ExpandPill";
-import { AnimatePresence, animate, motion, useMotionValue } from "framer-motion";
+import { AnimatePresence, animate, motion, useMotionValue, useReducedMotion } from "framer-motion";
 import type { Row } from "@/lib/rows";
 import type { IpoStatus } from "@/lib/types";
 import { dayMonth } from "@/lib/format";
@@ -14,7 +14,7 @@ import { LiveCount } from "@/components/LiveCount";
 import { ClosingClock } from "@/components/Breathing";
 import { TONE_TEXT, gmpText, toneOf } from "@/components/Gmp";
 import { duration, ease, spring } from "@/components/motion/tokens";
-import { CardPop, PANEL_SPRING } from "@/components/motion/CardStagger";
+import { BOUNCE_SPRING, CardPop, PANEL_SPRING } from "@/components/motion/CardStagger";
 
 type Life = "all" | IpoStatus;
 type Kind = "all" | "MAINBOARD" | "SME";
@@ -83,6 +83,7 @@ const Dot = ({ cls }: { cls: string }) => <span className={`inline-block size-2 
  * Pure presentation over the same rows the old table used; nothing here fetches or computes GMP.
  */
 export function MarketBoard({ rows }: { rows: Row[] }) {
+  const reduce = useReducedMotion();
   const [life, setLife] = useState<Life>("all");
   const [kind, setKind] = useState<Kind>("all");
   const [sort, setSort] = useState<SortKey>("default");
@@ -224,16 +225,27 @@ export function MarketBoard({ rows }: { rows: Row[] }) {
           brings the new ones in; a sort reorders the same rows by gliding them. */}
       <motion.div className="relative mt-8" style={{ height: measured ? hv : "auto", overflow: "clip", overflowClipMargin: 32 }}>
         <div ref={inner} className="space-y-14">
+          <div key={`${life}:${kind}`} className="space-y-14">
           <AnimatePresence initial={false} mode="popLayout">
-            {groups.map((g) => {
+            {groups.map((g, gi) => {
               const shown = g.items.slice(0, limitOf(g.key));
               const rest = g.items.slice(limitOf(g.key));
+              const groupDelay = reduce ? 0 : Math.min(gi, 3) * 0.05;
               return (
                 <motion.section
                   key={g.key}
                   layout={glide ? "position" : false}
-                  initial={glide ? { opacity: 0, y: -6 } : false}
-                  animate={{ opacity: 1, y: 0, transition: { duration: duration.transition, ease: ease.out } }}
+                  initial={reduce ? { opacity: 0 } : { opacity: 0, y: 16, scale: 0.94 }}
+                  animate={{
+                    opacity: 1,
+                    y: 0,
+                    scale: 1,
+                    transition: {
+                      y: { ...PANEL_SPRING, delay: groupDelay },
+                      scale: { ...PANEL_SPRING, delay: groupDelay },
+                      opacity: { duration: reduce ? 0.12 : 0.25, ease: ease.out, delay: groupDelay },
+                    },
+                  }}
                   exit={glide ? { opacity: 0, y: -6, pointerEvents: "none", transition: { duration: duration.interactive, ease: ease.exit } } : undefined}
                   transition={{ layout: spring.flow }}
                   aria-labelledby={`grp-${g.key}`}
@@ -251,27 +263,32 @@ export function MarketBoard({ rows }: { rows: Row[] }) {
                   <div>
                     <ul className="space-y-3">
                       <AnimatePresence initial={false} mode="popLayout">
-                        {shown.map((r) => (
+                        {shown.map((r, ri) => {
+                          const rowDelay = reduce ? 0 : Math.min(ri, 7) * 0.045 + Math.min(gi, 3) * 0.04;
+                          return (
                           <motion.li
                             key={r.slug}
                             layout={glide}
-                            initial={glide ? { opacity: 0, y: 14, scale: 0.93 } : false}
+                            initial={reduce ? { opacity: 0 } : { opacity: 0, y: 18, scale: 0.9, rotate: -0.5 }}
                             animate={{
                               opacity: 1,
                               y: 0,
                               scale: 1,
+                              rotate: 0,
                               transition: {
-                                y: PANEL_SPRING,
-                                scale: PANEL_SPRING,
-                                opacity: { duration: 0.25, ease: ease.out },
+                                y: { ...BOUNCE_SPRING, delay: rowDelay },
+                                scale: { ...BOUNCE_SPRING, delay: rowDelay },
+                                rotate: { ...BOUNCE_SPRING, delay: rowDelay },
+                                opacity: { duration: reduce ? 0.12 : 0.25, ease: ease.out, delay: rowDelay },
                               },
                             }}
-                            exit={glide ? { opacity: 0, y: -6, pointerEvents: "none", scale: 0.98, transition: { duration: duration.interactive, ease: ease.exit } } : undefined}
+                            exit={glide ? { opacity: 0, y: -6, pointerEvents: "none", scale: 0.96, transition: { duration: duration.interactive, ease: ease.exit } } : undefined}
                             transition={{ layout: spring.flow }}
                           >
                             <BoardRow r={r} />
                           </motion.li>
-                        ))}
+                          );
+                        })}
                       </AnimatePresence>
                     </ul>
                     {rest.length > 0 && (
@@ -293,8 +310,22 @@ export function MarketBoard({ rows }: { rows: Row[] }) {
             })}
           </AnimatePresence>
           {groups.length === 0 && (
-            <p className="rounded-[var(--radius-card)] border border-dashed border-line-strong bg-surface p-8 text-center text-faint sm:p-12">No IPOs match these filters.</p>
+            <motion.p
+              initial={reduce ? { opacity: 0 } : { opacity: 0, y: 14, scale: 0.94 }}
+              animate={{
+                opacity: 1,
+                y: 0,
+                scale: 1,
+                transition: reduce
+                  ? { duration: 0.12 }
+                  : { y: PANEL_SPRING, scale: PANEL_SPRING, opacity: { duration: 0.25, ease: ease.out } },
+              }}
+              className="rounded-[var(--radius-card)] border border-dashed border-line-strong bg-surface p-8 text-center text-faint sm:p-12"
+            >
+              No IPOs match these filters.
+            </motion.p>
           )}
+          </div>
         </div>
       </motion.div>
     </div>

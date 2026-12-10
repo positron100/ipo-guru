@@ -11,6 +11,7 @@ import { RouteProgress } from "@/components/nav/RouteProgress";
 import { INTRO_HEAD_SCRIPT, IntroOverlay } from "@/components/OpeningAnimation";
 import { Providers } from "@/components/motion/Providers";
 import { CardPop } from "@/components/motion/CardStagger";
+import { CandlestickBackdrop } from "@/components/motion/CandlestickBackdrop";
 
 const inter = Inter({ variable: "--font-inter", subsets: ["latin"] });
 const mono = JetBrains_Mono({ variable: "--font-jetbrains", subsets: ["latin"] });
@@ -40,10 +41,11 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
         <script dangerouslySetInnerHTML={{ __html: INTRO_HEAD_SCRIPT }} />
       </head>
-      <body className="flex min-h-full flex-col">
+      <body className="relative flex min-h-full flex-col">
         <IntroOverlay />
         <Providers>
           <div className="ambient" aria-hidden />
+          <CandlestickBackdrop />
           <a href="#main" className="sr-only z-[60] rounded-full bg-accent px-4 py-2 text-accent-fg focus:not-sr-only focus:fixed focus:left-4 focus:top-4">
             Skip to content
           </a>
@@ -51,8 +53,8 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
           <ScrollDownHint />
           <RoutePrefetcher />
           <RouteProgress />
-          <main id="main" className="page flex-1 pb-8 pt-28 sm:pt-36">{children}</main>
-          <footer className="page pb-6">
+          <main id="main" className="page relative z-10 flex-1 pb-8 pt-28 sm:pt-36">{children}</main>
+          <footer className="page relative z-10 pb-6">
             <CardPop inView y={16} scale={0.94}>
               <div className="glass glass-panel space-y-2 p-6 text-sm leading-relaxed text-faint lg:p-8">
                 <p>

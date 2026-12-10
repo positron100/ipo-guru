@@ -15,7 +15,8 @@
   --fg-muted: #52525b;
   --fg-faint: #6a6a73;
 
-  --surface: rgb(255 255 255 / 0.62);
+  --scroll-p: 0;
+  --surface: rgb(255 255 255 / calc(0.62 + var(--scroll-p, 0) * 0.22));
   --surface-strong: rgb(255 255 255 / 0.86);
   --surface-hover: rgb(255 255 255 / 0.85);
   --border: rgb(24 24 27 / 0.09);
@@ -47,6 +48,7 @@
 
   --page-max: 1840px;
   --blur: 16px;      /* glass surfaces */
+  --glass-blur: calc(14px + var(--scroll-p, 0) * 12px);
   --blur-sm: 8px;    /* small glass: pills, liquid indicators */
   --radius-sm: 8px;
   --radius-card: 16px;
@@ -72,12 +74,13 @@
   --fg-muted: #a1a5ad;
   --fg-faint: #878c96;
 
-  --surface: rgb(255 255 255 / 0.045);
+  --surface: rgb(20 17 34 / calc(0.52 + var(--scroll-p, 0) * 0.28));
   --surface-strong: rgb(24 25 29 / 0.88);
-  --surface-hover: rgb(255 255 255 / 0.075);
-  --border: rgb(255 255 255 / 0.09);
-  --border-strong: rgb(255 255 255 / 0.2);
-  --glass-highlight: rgb(255 255 255 / 0.07);
+  --surface-hover: rgb(28 24 46 / 0.68);
+  --border: rgb(196 181 253 / 0.14);
+  --border-strong: rgb(196 181 253 / 0.26);
+  --glass-highlight: rgb(221 214 254 / 0.11);
+  --blur: 20px;
 
   --accent: #8b8cf8;
   --accent-2: #a78bfa;
@@ -93,7 +96,7 @@
   --info: #38bdf8;
   --info-soft: rgb(56 189 248 / 0.12);
 
-  --shadow-color: 235 50% 1%;
+  --shadow-color: 255 45% 4%;
   --shadow-sm: 0 1px 2px hsl(var(--shadow-color) / 0.5), 0 4px 14px -6px hsl(var(--shadow-color) / 0.5);
   --shadow-md: 0 2px 4px hsl(var(--shadow-color) / 0.5), 0 14px 32px -14px hsl(var(--shadow-color) / 0.8);
   --shadow-lg: 0 4px 8px hsl(var(--shadow-color) / 0.5), 0 28px 56px -22px hsl(var(--shadow-color) / 0.9);
@@ -110,12 +113,13 @@
     --fg: #ededf0;
     --fg-muted: #a1a5ad;
     --fg-faint: #878c96;
-    --surface: rgb(255 255 255 / 0.045);
+    --surface: rgb(20 17 34 / calc(0.52 + var(--scroll-p, 0) * 0.28));
     --surface-strong: rgb(24 25 29 / 0.88);
-    --surface-hover: rgb(255 255 255 / 0.075);
-    --border: rgb(255 255 255 / 0.09);
-    --border-strong: rgb(255 255 255 / 0.2);
-    --glass-highlight: rgb(255 255 255 / 0.07);
+    --surface-hover: rgb(28 24 46 / 0.68);
+    --border: rgb(196 181 253 / 0.14);
+    --border-strong: rgb(196 181 253 / 0.26);
+    --glass-highlight: rgb(221 214 254 / 0.11);
+    --blur: 20px;
     --accent: #8b8cf8;
     --accent-2: #a78bfa;
     --accent-fg: #0b0b14;
@@ -128,7 +132,7 @@
     --warn-soft: rgb(251 191 36 / 0.12);
     --info: #38bdf8;
     --info-soft: rgb(56 189 248 / 0.12);
-    --shadow-color: 235 50% 1%;
+    --shadow-color: 255 45% 4%;
     --shadow-sm: 0 1px 2px hsl(var(--shadow-color) / 0.5), 0 4px 14px -6px hsl(var(--shadow-color) / 0.5);
     --shadow-md: 0 2px 4px hsl(var(--shadow-color) / 0.5), 0 14px 32px -14px hsl(var(--shadow-color) / 0.8);
     --shadow-lg: 0 4px 8px hsl(var(--shadow-color) / 0.5), 0 28px 56px -22px hsl(var(--shadow-color) / 0.9);
@@ -265,8 +269,8 @@ button, summary, [role="radio"], [role="option"], [role="combobox"] { -webkit-ta
   .glass {
     position: relative;
     background: var(--surface);
-    -webkit-backdrop-filter: blur(var(--blur)) saturate(1.5);
-    backdrop-filter: blur(var(--blur)) saturate(1.5);
+    -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(1.5);
+    backdrop-filter: blur(var(--glass-blur)) saturate(1.5);
     border: 1px solid var(--border);
     box-shadow: var(--shadow-sm), inset 0 1px 0 var(--glass-highlight);
   }
@@ -375,6 +379,53 @@ button, summary, [role="radio"], [role="option"], [role="combobox"] { -webkit-ta
   .search-progress-bar {
     background: linear-gradient(90deg, transparent, var(--accent), transparent);
     animation: shimmer 1.1s ease-in-out infinite;
+  }
+  .candle-bg-gradient {
+    background:
+      radial-gradient(64rem 34rem at 78% 18%, rgb(167 139 250 / 0.24), transparent 68%),
+      radial-gradient(48rem 30rem at 18% 12%, rgb(196 181 253 / 0.22), transparent 65%),
+      radial-gradient(40rem 26rem at 52% 68%, rgb(232 121 249 / 0.11), transparent 70%),
+      linear-gradient(180deg, rgb(243 238 255 / 0.72) 0%, rgb(245 240 255 / 0.52) 50%, rgb(243 238 255 / 0.65) 100%);
+  }
+  [data-theme="dark"] .candle-bg-gradient {
+    background:
+      radial-gradient(66rem 36rem at 78% 18%, rgb(139 92 246 / 0.26), transparent 68%),
+      radial-gradient(50rem 30rem at 16% 10%, rgb(109 40 217 / 0.28), transparent 65%),
+      radial-gradient(42rem 28rem at 54% 72%, rgb(217 70 239 / 0.12), transparent 70%),
+      linear-gradient(180deg, rgb(20 12 38 / 0.85) 0%, rgb(14 10 26 / 0.72) 50%, rgb(18 11 34 / 0.82) 100%);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .candle-bg-gradient {
+      background:
+        radial-gradient(66rem 36rem at 78% 18%, rgb(139 92 246 / 0.26), transparent 68%),
+        radial-gradient(50rem 30rem at 16% 10%, rgb(109 40 217 / 0.28), transparent 65%),
+        radial-gradient(42rem 28rem at 54% 72%, rgb(217 70 239 / 0.12), transparent 70%),
+        linear-gradient(180deg, rgb(20 12 38 / 0.85) 0%, rgb(14 10 26 / 0.72) 50%, rgb(18 11 34 / 0.82) 100%);
+    }
+  }
+  .candle-canvas {
+    opacity: 0;
+    transition: opacity 500ms var(--ease-out);
+  }
+  .candle-canvas[data-ready="true"] {
+    opacity: 1;
+  }
+  .candle-bg-overlay {
+    background:
+      radial-gradient(44rem 28rem at 18% 24%, color-mix(in oklab, var(--bg) 62%, transparent), transparent 72%),
+      radial-gradient(ellipse 92% 88% at 50% 50%, transparent 62%, color-mix(in oklab, var(--bg) 42%, transparent) 100%);
+  }
+  [data-theme="dark"] .candle-bg-overlay {
+    background:
+      radial-gradient(44rem 28rem at 18% 24%, color-mix(in oklab, var(--bg) 48%, transparent), transparent 72%),
+      radial-gradient(ellipse 92% 88% at 50% 50%, transparent 62%, color-mix(in oklab, var(--bg) 48%, transparent) 100%);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .candle-bg-overlay {
+      background:
+        radial-gradient(44rem 28rem at 18% 24%, color-mix(in oklab, var(--bg) 48%, transparent), transparent 72%),
+        radial-gradient(ellipse 92% 88% at 50% 50%, transparent 62%, color-mix(in oklab, var(--bg) 48%, transparent) 100%);
+    }
   }
   .glass-card { border-radius: var(--radius-card); }
   .glass-panel { border-radius: var(--radius-panel); box-shadow: var(--shadow-md), inset 0 1px 0 var(--glass-highlight); }
@@ -517,7 +568,10 @@ button, summary, [role="radio"], [role="option"], [role="combobox"] { -webkit-ta
 
 /* Cheap blur on small screens where backdrop-filter is costly. */
 @media (max-width: 640px) {
-  :root { --blur: 10px; }
+  :root {
+    --blur: 14px;
+    --glass-blur: calc(10px + var(--scroll-p, 0) * 8px);
+  }
 }
 
 /* ---------------------------------------------------------------------------

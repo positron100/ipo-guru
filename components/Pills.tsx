@@ -1,6 +1,8 @@
 "use client";
 import { useRef, useState } from "react";
+import { motion, useReducedMotion } from "framer-motion";
 import { LiquidIndicator } from "@/components/motion/Liquid";
+import { BOUNCE_SPRING } from "@/components/motion/CardStagger";
 
 export interface PillOption<T extends string> { value: T; label: string; count?: number; /** CSS colour for a small leading dot. */ dot?: string }
 
@@ -14,6 +16,7 @@ export function Pills<T extends string>({ label, value, onChange, onHover, optio
   fit?: boolean;
 }) {
   const box = useRef<HTMLDivElement>(null);
+  const reduce = useReducedMotion();
   const [hover, setHoverState] = useState<T | null>(null);
   const setHover = (v: T | null) => { setHoverState(v); onHover?.(v); };
   return (
@@ -36,11 +39,17 @@ export function Pills<T extends string>({ label, value, onChange, onHover, optio
             onClick={() => onChange(o.value)}
             className={`relative z-10 rounded-full ${fit ? "shrink-0 grow whitespace-nowrap px-2 py-2 text-xs sm:grow-0 sm:px-4 sm:text-sm" : "px-4 py-2 text-sm"} font-medium transition-colors duration-200 active:scale-[0.97] ${on ? "text-fg" : "text-muted hover:text-fg"}`}
           >
-            <span className={`inline-flex items-center ${fit ? "gap-1 sm:gap-2" : "gap-2"}`}>
+            <motion.span
+              key={on ? "on" : "off"}
+              initial={on && !reduce ? { scale: 0.88 } : false}
+              animate={{ scale: 1 }}
+              transition={reduce ? { duration: 0 } : BOUNCE_SPRING}
+              className={`inline-flex items-center ${fit ? "gap-1 sm:gap-2" : "gap-2"}`}
+            >
               {o.dot && <span className="size-2 rounded-full" style={{ background: o.dot }} aria-hidden />}
               {o.label}
               {o.count !== undefined && <span className="num text-[0.6875rem] text-faint sm:text-xs">{o.count}</span>}
-            </span>
+            </motion.span>
           </button>
         );
       })}
