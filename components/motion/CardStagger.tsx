@@ -9,20 +9,8 @@ export const PANEL_SPRING = { type: "spring", stiffness: 480, damping: 20, mass:
 
 const InViewScrollContext = createContext(false);
 
-function useIsMobile(): boolean {
-  const [mobile, setMobile] = useState(false);
-  useEffect(() => {
-    const mq = window.matchMedia("(max-width: 767px)");
-    const sync = () => setMobile(mq.matches);
-    sync();
-    mq.addEventListener("change", sync);
-    return () => mq.removeEventListener("change", sync);
-  }, []);
-  return mobile;
-}
-
 /**
- * Spring-damped scroll-scrubbed reveal for mobile cards: gradually reveals and settles
+ * Spring-damped scroll-scrubbed reveal for cards: gradually reveals and settles
  * proportionately to scroll position with zero React re-renders.
  */
 function MobileScrollSpring({ children, className = "" }: { children: ReactNode; className?: string }) {
@@ -31,14 +19,17 @@ function MobileScrollSpring({ children, className = "" }: { children: ReactNode;
     target: wrapRef,
     offset: ["start end", "end start"],
   });
-  const smooth = useSpring(scrollYProgress, { stiffness: 210, damping: 24, mass: 0.5 });
-  const y = useTransform(smooth, [0, 0.18, 0.82, 1], [32, 0, 0, -32]);
-  const scale = useTransform(smooth, [0, 0.18, 0.82, 1], [0.92, 1, 1, 0.92]);
-  const opacity = useTransform(smooth, [0, 0.14, 0.86, 1], [0, 1, 1, 0]);
+  const smooth = useSpring(scrollYProgress, { stiffness: 120, damping: 22, mass: 0.8, restDelta: 0.0005 });
+  const stops = [0, 0.08, 0.17, 0.28, 0.72, 0.83, 0.92, 1];
+  const y = useTransform(smooth, stops, [60, 34, 12, 0, 0, -10, -30, -52]);
+  const scale = useTransform(smooth, stops, [0.86, 0.92, 0.97, 1, 1, 0.975, 0.93, 0.88]);
+  const rotateX = useTransform(smooth, stops, [16, 9, 3, 0, 0, -3, -9, -15]);
+  const rotate = useTransform(smooth, stops, [-2.5, -1.4, -0.4, 0, 0, 0.4, 1.4, 2.5]);
+  const opacity = useTransform(smooth, stops, [0, 0.45, 0.88, 1, 1, 0.88, 0.45, 0]);
 
   return (
-    <div ref={wrapRef} className={className}>
-      <motion.div className="h-full" style={{ y, scale, opacity }}>
+    <div ref={wrapRef} className={className} style={{ perspective: 800 }}>
+      <motion.div className="h-full" style={{ y, scale, rotateX, rotate, opacity, transformOrigin: "center center" }}>
         {children}
       </motion.div>
     </div>
@@ -224,6 +215,16 @@ function useEntranceReady(
   return Boolean(reduce) || (introReady && (!inView || visible));
 }
 
+/**
+ * Wraps any standalone card with the mobile scroll-scrubbed spring + tilt effect,
+ * rendering children directly on desktop or reduced motion.
+ */
+export function MobileCardScroll({ children, className = "" }: { children: ReactNode; className?: string }) {
+  const reduce = useReducedMotion();
+  if (reduce) return <>{children}</>;
+  return <MobileScrollSpring className={className}>{children}</MobileScrollSpring>;
+}
+
 export function CardStagger({
   children,
   className = "",
@@ -269,11 +270,10 @@ export function CardItem({
   tilt?: boolean;
 }) {
   const reduce = useReducedMotion();
-  const isMobile = useIsMobile();
   const parentInView = useContext(InViewScrollContext);
   const [settled, setSettled] = useState(Boolean(reduce));
 
-  if (isMobile && parentInView && !reduce) {
+  if (!reduce && (parentInView || tilt)) {
     return <MobileScrollSpring className={`h-full ${className}`}>{children}</MobileScrollSpring>;
   }
 
@@ -309,14 +309,13 @@ export function CardPop({
   tilt?: boolean;
 }) {
   const reduce = useReducedMotion();
-  const isMobile = useIsMobile();
   const ref = useRef<HTMLDivElement>(null);
-  const mobileMode = Boolean(isMobile && inView && !reduce);
-  const triggered = useEntranceReady(reduce, inView && !mobileMode, ref);
+  const scrollMode = Boolean(!reduce && (inView || tilt));
+  const triggered = useEntranceReady(reduce, inView && !scrollMode, ref);
   const [settled, setSettled] = useState(Boolean(reduce));
   const springCfg = tilt ? BOUNCE_SPRING : PANEL_SPRING;
 
-  if (mobileMode) {
+  if (scrollMode) {
     return <MobileScrollSpring className={className}>{children}</MobileScrollSpring>;
   }
 

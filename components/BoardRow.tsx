@@ -13,6 +13,7 @@ import { Icon } from "@/components/Icon";
 import { BreathingArrow, ClosingClock } from "@/components/Breathing";
 import { duration, ease, spring } from "@/components/motion/tokens";
 import { Odometer } from "@/components/Odometer";
+import { MobileCardScroll } from "@/components/motion/CardStagger";
 
 const LEAD = { gain: "up", loss: "down", flat: "flat", none: "flat" } as const;
 const LEAD_BG: Record<Tone, string> = { gain: "bg-gain-soft text-gain", loss: "bg-loss-soft text-loss", flat: "bg-line text-muted", none: "bg-line text-faint" };
@@ -37,6 +38,7 @@ export function BoardRow({ r }: { r: Row }) {
   const stale = status === "closed" || status === "listed";
 
   return (
+    <MobileCardScroll>
     <GlowCard tilt={false} className="group [backdrop-filter:none] [-webkit-backdrop-filter:none] [content-visibility:auto] [contain-intrinsic-size:auto_140px] bg-[var(--surface-strong)]">
       <WarmLink warm href={`/ipo/${r.slug}`} className={`relative flex cursor-pointer flex-col gap-4 px-5 py-5 lg:grid lg:items-center lg:gap-6 lg:px-7 lg:py-6 ${ROW_COLS}`}>
         {/* identity */}
@@ -142,6 +144,7 @@ export function BoardRow({ r }: { r: Row }) {
         )}
       </AnimatePresence>
     </GlowCard>
+    </MobileCardScroll>
   );
 }
 

@@ -5,6 +5,7 @@ import { GlowCard } from "@/components/glass/Glass";
 import { ScrollArea } from "@/components/ScrollHints";
 import { Icon } from "@/components/Icon";
 import { Odometer } from "@/components/Odometer";
+import { MobileCardScroll } from "@/components/motion/CardStagger";
 
 const css = (o: Record<string, string | number>) => o as React.CSSProperties;
 
@@ -94,7 +95,8 @@ function MobileCategories({ model }: { model: SubModel }) {
       {categories.map((c, r) => {
         const last = c.values[n - 1];
         return (
-          <GlassCard key={c.key} as="section" aria-label={`${c.label} subscription by day`} className="enter p-4" style={css({ "--i": r })}>
+          <MobileCardScroll key={c.key}>
+          <GlassCard as="section" aria-label={`${c.label} subscription by day`} className="enter p-4" style={css({ "--i": r })}>
             <div className="flex items-start justify-between gap-4">
               <div className="min-w-0">
                 <h4 className="text-base font-semibold">{c.label}</h4>
@@ -128,6 +130,7 @@ function MobileCategories({ model }: { model: SubModel }) {
               })}
             </ol>
           </GlassCard>
+          </MobileCardScroll>
         );
       })}
       <p className="t-small px-1 text-xs text-faint">
