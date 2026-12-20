@@ -10,6 +10,7 @@ import { WarmLink } from "@/components/nav/Prefetch";
 import { Fresh } from "@/components/Fresh";
 import { Icon } from "@/components/Icon";
 import { BreathingArrow, CtaArrow } from "@/components/Breathing";
+import { Odometer } from "@/components/Odometer";
 
 const css = (o: Record<string, string | number>) => o as React.CSSProperties;
 const ARROW = { gain: "up", loss: "down", flat: "flat", none: "flat" } as const;
@@ -57,7 +58,7 @@ export function FeaturedMover({ ipo, rank, of }: { ipo: Ipo; rank: number; of: n
             <span className="transition-colors duration-200 group-hover:text-accent group-focus-visible:text-accent">{ipo.name}</span>
           </h2>
           <div className="mt-5 flex flex-wrap items-end gap-x-5 gap-y-3 sm:mt-8">
-            <span className={`t-metric text-[clamp(3.25rem,10vw,8.5rem)] ${TONE_TEXT[t]}`}>{gmpText(v)}</span>
+            <span className={`t-metric text-[clamp(3.25rem,10vw,8.5rem)] ${TONE_TEXT[t]}`}><Odometer value={gmpText(v)} /></span>
             <div className="pb-3 sm:pb-5">
               <PctPill value={d.estGainPct} still={idle(ipo)} className="!px-3.5 !py-1.5 !text-lg" />
               <div className="t-small mt-2 text-faint">Expected listing gain</div>
@@ -87,7 +88,7 @@ const Stat = ({ label, value, tone = "none", strong = false }: { label: string; 
   <div className="min-w-0 rounded-2xl border border-line bg-surface p-4 transition-colors duration-300 sm:p-5 hover:border-line-strong hover:bg-[var(--surface-hover)]">
     <div className="t-caption">{label}</div>
     <div className={`t-metric mt-2 sm:mt-3 ${strong ? "text-2xl sm:text-3xl" : "text-xl sm:text-2xl"} ${tone === "none" ? "" : TONE_TEXT[tone]}`}>
-      {value ?? <span className="text-base font-normal text-faint">Not available</span>}
+      {value !== null ? <Odometer value={value} /> : <span className="text-base font-normal text-faint">Not available</span>}
     </div>
   </div>
 );
@@ -111,7 +112,7 @@ export function MoverCard({ ipo, rank, maxGain, index }: { ipo: Ipo; rank: numbe
 
       <div className="kid" style={css({ "--i": index, "--c": 1 })}>
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-          <span className={`t-metric text-4xl transition-transform sm:text-5xl duration-300 group-hover:scale-[1.04] ${TONE_TEXT[t]}`} style={{ transformOrigin: "left" }}>{gmpText(v)}</span>
+          <span className={`t-metric text-4xl transition-transform sm:text-5xl duration-300 group-hover:scale-[1.04] ${TONE_TEXT[t]}`} style={{ transformOrigin: "left" }}><Odometer value={gmpText(v)} /></span>
           <PctPill value={d.estGainPct} still={idle(ipo)} />
         </div>
         {d.estGainPct !== null && <div className="mt-5"><Bar value={d.estGainPct} max={maxGain} tone={t} index={index} /></div>}
@@ -120,11 +121,11 @@ export function MoverCard({ ipo, rank, maxGain, index }: { ipo: Ipo; rank: numbe
       <div className="kid mt-auto flex items-end justify-between gap-4 border-t border-line pt-5" style={css({ "--i": index, "--c": 2 })}>
         <div>
           <div className="t-caption">Est. listing</div>
-          <div className="num mt-1.5 text-lg font-semibold sm:text-xl">{rupee(d.estListingPrice) ?? "–"}</div>
+          <div className="num mt-1.5 text-lg font-semibold sm:text-xl">{rupee(d.estListingPrice) ? <Odometer value={rupee(d.estListingPrice)!} /> : "–"}</div>
         </div>
         <div className="text-right">
           <div className="t-caption">Band</div>
-          <div className="num mt-1.5 text-base text-muted">{rupee(ipo.priceBand.max) ?? "–"}</div>
+          <div className="num mt-1.5 text-base text-muted">{rupee(ipo.priceBand.max) ? <Odometer value={rupee(ipo.priceBand.max)!} /> : "–"}</div>
         </div>
         <Direction tone={t} still={idle(ipo)} />
       </div>

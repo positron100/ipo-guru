@@ -2,6 +2,7 @@ import type { Ipo } from "@/lib/types";
 import { deriveIpo } from "@/lib/gmp";
 import { pct, rupee, signedRupee } from "@/lib/format";
 import { CountUp } from "@/components/CountUp";
+import { Odometer } from "@/components/Odometer";
 
 export type Tone = "gain" | "loss" | "flat" | "none";
 export const toneOf = (v: number | null): Tone => (v === null ? "none" : v > 0 ? "gain" : v < 0 ? "loss" : "flat");
@@ -15,14 +16,14 @@ export const TONE_PILL: Record<Tone, string> = {
 export const gmpText = (v: number) => (v === 0 ? "₹0" : signedRupee(v)!);
 export const missingGmp = (status: Ipo["status"]) => (status === "upcoming" || status === "open" ? "Not reported yet" : "Not available");
 
-export function PctPill({ value, className = "", count = false, still = false }: { value: number | null; className?: string; count?: boolean; still?: boolean }) {
+export function PctPill({ value, className = "", still = false }: { value: number | null; className?: string; count?: boolean; still?: boolean }) {
   if (value === null) return null;
   const t = toneOf(value);
   return (
     <span className={`num inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[0.8125rem] font-semibold ${TONE_PILL[t]} ${className}`}>
       {t === "gain" && <span aria-hidden className={still ? "" : "drift-up"}>▲</span>}
       {t === "loss" && <span aria-hidden className={still ? "" : "drift-down"}>▼</span>}
-      {count ? <CountUp value={value} format="pct" /> : pct(value)}
+      <Odometer value={pct(value)!} />
     </span>
   );
 }
@@ -51,7 +52,7 @@ export function GmpBlock({ ipo, large = false }: { ipo: Ipo; large?: boolean }) 
       {d.estListingPrice !== null && (
         <div className="shrink-0 text-right">
           <div className="t-caption">Est. listing</div>
-          <div className="num mt-1.5 text-base font-semibold sm:text-lg">{rupee(d.estListingPrice)}</div>
+          <div className="num mt-1.5 text-base font-semibold sm:text-lg"><Odometer value={rupee(d.estListingPrice)!} /></div>
         </div>
       )}
     </div>

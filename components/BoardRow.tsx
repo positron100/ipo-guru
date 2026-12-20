@@ -12,6 +12,7 @@ import { WarmLink } from "@/components/nav/Prefetch";
 import { Icon } from "@/components/Icon";
 import { BreathingArrow, ClosingClock } from "@/components/Breathing";
 import { duration, ease, spring } from "@/components/motion/tokens";
+import { Odometer } from "@/components/Odometer";
 
 const LEAD = { gain: "up", loss: "down", flat: "flat", none: "flat" } as const;
 const LEAD_BG: Record<Tone, string> = { gain: "bg-gain-soft text-gain", loss: "bg-loss-soft text-loss", flat: "bg-line text-muted", none: "bg-line text-faint" };
@@ -62,7 +63,7 @@ export function BoardRow({ r }: { r: Row }) {
             {r.gmp === null ? (
               <div className="mt-1.5 flex min-h-[2.6rem] items-center text-sm text-faint">{missingGmp(status)}</div>
             ) : (
-              <div className={`t-metric mt-1.5 origin-left text-3xl sm:text-4xl transition-transform duration-300 group-hover:scale-[1.05] lg:text-[2.6rem] ${TONE_TEXT[t]}`}>{gmpText(r.gmp)}</div>
+              <div className={`t-metric mt-1.5 origin-left text-3xl sm:text-4xl transition-transform duration-300 group-hover:scale-[1.05] lg:text-[2.6rem] ${TONE_TEXT[t]}`}><Odometer value={gmpText(r.gmp)} /></div>
             )}
           </div>
           <div className="text-right lg:text-left">
@@ -76,15 +77,15 @@ export function BoardRow({ r }: { r: Row }) {
 
         {/* phone: the facts people scan first, so they do not need the expander */}
         <dl className="num grid grid-cols-3 gap-x-3 border-t border-line pt-4 text-[0.9375rem] lg:hidden">
-          <MiniFact label="Est. listing" value={rupee(r.estPrice)} />
-          <MiniFact label="Upper band" value={rupee(r.priceMax)} />
+          <MiniFact label="Est. listing" value={rupee(r.estPrice) ? <Odometer value={rupee(r.estPrice)!} /> : null} />
+          <MiniFact label="Upper band" value={rupee(r.priceMax) ? <Odometer value={rupee(r.priceMax)!} /> : null} />
           <MiniFact label={status === "upcoming" ? "Opens" : "Closes"} value={dayMonth(status === "upcoming" ? r.open : r.close)} />
         </dl>
 
         {/* expected listing (desktop) */}
         <div className="hidden lg:block">
           <Label>Expected listing</Label>
-          <div className="num mt-1.5 flex min-h-[2.6rem] items-center text-xl font-semibold">{rupee(r.estPrice) ?? <span className="text-base font-normal text-faint">–</span>}</div>
+          <div className="num mt-1.5 flex min-h-[2.6rem] items-center text-xl font-semibold">{rupee(r.estPrice) ? <Odometer value={rupee(r.estPrice)!} /> : <span className="text-base font-normal text-faint">–</span>}</div>
         </div>
 
         {/* supporting dates + status (desktop) */}
@@ -153,7 +154,7 @@ const Fact = ({ label, value, className = "" }: { label: string; value: string |
     </div>
   );
 
-const MiniFact = ({ label, value }: { label: string; value: string | null }) => (
+const MiniFact = ({ label, value }: { label: string; value: React.ReactNode }) => (
   <div className="min-w-0">
     <dt className="t-caption">{label}</dt>
     <dd className="mt-1 font-medium">{value ?? <span className="font-normal text-faint">–</span>}</dd>

@@ -5,6 +5,7 @@ import { dayMonth, rupee, shortIST } from "@/lib/format";
 import { STATUS_LABEL } from "@/lib/seo";
 import { GlowCard } from "@/components/glass/Glass";
 import { GmpBlock } from "@/components/Gmp";
+import { Odometer } from "@/components/Odometer";
 import { Icon } from "@/components/Icon";
 import { ClosingClock, CtaArrow } from "@/components/Breathing";
 import { InView } from "@/components/motion/InView";
@@ -46,7 +47,7 @@ export function IpoCard({ ipo, featured = false }: { ipo: Ipo; featured?: boolea
       <div><GmpBlock ipo={ipo} large={featured} /></div>
 
       <dl className="mt-auto grid grid-cols-3 gap-3 border-t border-line pt-4 text-[0.875rem] sm:pt-5 sm:text-[0.9375rem]">
-        <Stat label="Upper band" value={rupee(ipo.priceBand.max)} />
+        <Stat label="Upper band" value={rupee(ipo.priceBand.max) ? <Odometer value={rupee(ipo.priceBand.max)!} /> : null} />
         <Stat label="Opens" value={dayMonth(ipo.dates.open)} />
         <Stat label="Closes" value={dayMonth(ipo.dates.close)} extra={ipo.status === "open" ? <ClosingClock close={ipo.dates.close} /> : undefined} />
       </dl>
@@ -57,7 +58,7 @@ export function IpoCard({ ipo, featured = false }: { ipo: Ipo; featured?: boolea
   );
 }
 
-const Stat = ({ label, value, extra }: { label: string; value: string | null; extra?: React.ReactNode }) => (
+const Stat = ({ label, value, extra }: { label: string; value: React.ReactNode; extra?: React.ReactNode }) => (
   <div className="min-w-0">
     <dt className="t-caption flex items-center gap-1.5">{label}{extra}</dt>
     <dd className="num mt-1 truncate font-medium">{value ?? <span className="font-normal text-faint">–</span>}</dd>

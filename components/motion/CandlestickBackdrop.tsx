@@ -36,33 +36,59 @@ interface Palette {
   maFillBottom: string;
 }
 
-const DARK_PALETTE: Palette = {
-  bullTop: "rgba(216, 180, 254, 0.56)",
-  bullBottom: "rgba(139, 92, 246, 0.34)",
-  bullGlow: "rgba(192, 132, 252, 0.45)",
-  bullWick: "rgba(221, 214, 254, 0.48)",
-  bearTop: "rgba(168, 85, 247, 0.36)",
-  bearBottom: "rgba(134, 25, 143, 0.28)",
-  bearWick: "rgba(240, 171, 252, 0.34)",
-  grid: "rgba(196, 181, 253, 0.08)",
-  maStroke: "rgba(216, 180, 254, 0.38)",
-  maFillTop: "rgba(167, 139, 250, 0.14)",
-  maFillBottom: "rgba(139, 92, 246, 0.0)",
+type Rgba = readonly [number, number, number, number];
+
+const DARK_RGBA: Record<keyof Palette, Rgba> = {
+  bullTop: [216, 180, 254, 0.56],
+  bullBottom: [139, 92, 246, 0.34],
+  bullGlow: [192, 132, 252, 0.45],
+  bullWick: [221, 214, 254, 0.48],
+  bearTop: [168, 85, 247, 0.36],
+  bearBottom: [134, 25, 143, 0.28],
+  bearWick: [240, 171, 252, 0.34],
+  grid: [196, 181, 253, 0.08],
+  maStroke: [216, 180, 254, 0.38],
+  maFillTop: [167, 139, 250, 0.14],
+  maFillBottom: [139, 92, 246, 0.0],
 };
 
-const LIGHT_PALETTE: Palette = {
-  bullTop: "rgba(124, 58, 237, 0.24)",
-  bullBottom: "rgba(167, 139, 250, 0.16)",
-  bullGlow: "rgba(139, 92, 246, 0.22)",
-  bullWick: "rgba(109, 40, 217, 0.26)",
-  bearTop: "rgba(147, 51, 234, 0.2)",
-  bearBottom: "rgba(192, 38, 211, 0.14)",
-  bearWick: "rgba(162, 28, 175, 0.22)",
-  grid: "rgba(124, 58, 237, 0.06)",
-  maStroke: "rgba(124, 58, 237, 0.24)",
-  maFillTop: "rgba(139, 92, 246, 0.09)",
-  maFillBottom: "rgba(167, 139, 250, 0.0)",
+const LIGHT_RGBA: Record<keyof Palette, Rgba> = {
+  bullTop: [124, 58, 237, 0.24],
+  bullBottom: [167, 139, 250, 0.16],
+  bullGlow: [139, 92, 246, 0.22],
+  bullWick: [109, 40, 217, 0.26],
+  bearTop: [147, 51, 234, 0.2],
+  bearBottom: [192, 38, 211, 0.14],
+  bearWick: [162, 28, 175, 0.22],
+  grid: [124, 58, 237, 0.06],
+  maStroke: [124, 58, 237, 0.24],
+  maFillTop: [139, 92, 246, 0.09],
+  maFillBottom: [167, 139, 250, 0.0],
 };
+
+function lerpRgba(a: Rgba, b: Rgba, t: number): string {
+  const r = Math.round(a[0] + (b[0] - a[0]) * t);
+  const g = Math.round(a[1] + (b[1] - a[1]) * t);
+  const bl = Math.round(a[2] + (b[2] - a[2]) * t);
+  const al = (a[3] + (b[3] - a[3]) * t).toFixed(3);
+  return `rgba(${r}, ${g}, ${bl}, ${al})`;
+}
+
+function lerpPalette(t: number): Palette {
+  return {
+    bullTop: lerpRgba(LIGHT_RGBA.bullTop, DARK_RGBA.bullTop, t),
+    bullBottom: lerpRgba(LIGHT_RGBA.bullBottom, DARK_RGBA.bullBottom, t),
+    bullGlow: lerpRgba(LIGHT_RGBA.bullGlow, DARK_RGBA.bullGlow, t),
+    bullWick: lerpRgba(LIGHT_RGBA.bullWick, DARK_RGBA.bullWick, t),
+    bearTop: lerpRgba(LIGHT_RGBA.bearTop, DARK_RGBA.bearTop, t),
+    bearBottom: lerpRgba(LIGHT_RGBA.bearBottom, DARK_RGBA.bearBottom, t),
+    bearWick: lerpRgba(LIGHT_RGBA.bearWick, DARK_RGBA.bearWick, t),
+    grid: lerpRgba(LIGHT_RGBA.grid, DARK_RGBA.grid, t),
+    maStroke: lerpRgba(LIGHT_RGBA.maStroke, DARK_RGBA.maStroke, t),
+    maFillTop: lerpRgba(LIGHT_RGBA.maFillTop, DARK_RGBA.maFillTop, t),
+    maFillBottom: lerpRgba(LIGHT_RGBA.maFillBottom, DARK_RGBA.maFillBottom, t),
+  };
+}
 
 const clamp = (v: number, min: number, max: number) => Math.min(max, Math.max(min, v));
 
@@ -192,7 +218,12 @@ export function CandlestickBackdrop() {
     let trendClock = 0;
     let candleCounter = 0;
     const candles: Candle[] = [];
-    let palette = isDarkTheme() ? DARK_PALETTE : LIGHT_PALETTE;
+    let paletteT = isDarkTheme() ? 1 : 0;
+    let paletteFrom = paletteT;
+    let paletteTarget = paletteT;
+    let paletteStart = 0;
+    const PALETTE_FADE_MS = 1800;
+    let palette = lerpPalette(paletteT);
     let rafId = 0;
     let lastTime = 0;
     let ready = false;
@@ -419,6 +450,12 @@ export function CandlestickBackdrop() {
         rafId = 0;
         return;
       }
+      if (paletteT !== paletteTarget) {
+        const p = clamp((now - paletteStart) / PALETTE_FADE_MS, 0, 1);
+        const eased = 0.5 - 0.5 * Math.cos(Math.PI * p);
+        paletteT = p >= 1 ? paletteTarget : paletteFrom + (paletteTarget - paletteFrom) * eased;
+        palette = lerpPalette(paletteT);
+      }
       const dt = lastTime ? Math.min(0.05, (now - lastTime) / 1000) : 0.016;
       lastTime = now;
       stepSimulation(dt);
@@ -460,8 +497,18 @@ export function CandlestickBackdrop() {
     document.addEventListener("visibilitychange", onVisibility);
 
     const onThemeChange = () => {
-      palette = isDarkTheme() ? DARK_PALETTE : LIGHT_PALETTE;
-      if (reduceQuery.matches) draw();
+      const nextTarget = isDarkTheme() ? 1 : 0;
+      if (reduceQuery.matches) {
+        paletteT = paletteFrom = paletteTarget = nextTarget;
+        palette = lerpPalette(paletteT);
+        draw();
+        return;
+      }
+      if (nextTarget !== paletteTarget) {
+        paletteFrom = paletteT;
+        paletteTarget = nextTarget;
+        paletteStart = performance.now();
+      }
     };
     const mo = new MutationObserver(onThemeChange);
     mo.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });

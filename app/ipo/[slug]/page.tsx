@@ -19,6 +19,7 @@ import { GlassPanel } from "@/components/glass/GlassStatic";
 import { PctPill, gmpText } from "@/components/Gmp";
 import { CardItem, CardPop, CardStagger } from "@/components/motion/CardStagger";
 import type { Ipo } from "@/lib/types";
+import { Odometer } from "@/components/Odometer";
 
 // Details read the same cached collection at request time. Pre-rendering every
 // IPO would invoke the rate-limited upstream concurrently during builds.
@@ -207,7 +208,7 @@ export default async function Page({ params }: Props) {
         ) : ipo.subscriptionTotalX !== null ? (
           <CardPop inView>
           <GlassPanel className="flex items-baseline gap-3 p-4 sm:p-6">
-            <span className="t-metric text-2xl sm:text-3xl">{times(ipo.subscriptionTotalX)}</span>
+            <span className="t-metric text-2xl sm:text-3xl"><Odometer value={times(ipo.subscriptionTotalX)!} /></span>
             <span className="t-body">overall subscription. A category-wise breakdown is not available.</span>
           </GlassPanel>
           </CardPop>
@@ -257,6 +258,6 @@ export default async function Page({ params }: Props) {
 const Out = ({ label, value }: { label: string; value: string | null }) => (
   <div>
     <div className="t-caption">{label}</div>
-    <div className="t-metric mt-2 text-2xl sm:text-3xl">{value ?? <span className="text-base font-normal text-faint">Not available</span>}</div>
+    <div className="t-metric mt-2 text-2xl sm:text-3xl">{value === null ? <span className="text-base font-normal text-faint">Not available</span> : <Odometer value={value} />}</div>
   </div>
 );

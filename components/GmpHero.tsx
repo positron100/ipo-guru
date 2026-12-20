@@ -6,6 +6,7 @@ import { CountUp } from "@/components/CountUp";
 import { Fresh } from "@/components/Fresh";
 import { PctPill, TONE_TEXT, toneOf } from "@/components/Gmp";
 import { Icon } from "@/components/Icon";
+import { Odometer } from "@/components/Odometer";
 
 const GLOW = {
   gain: "from-gain/14", loss: "from-loss/14", flat: "from-accent/10", none: "from-accent/8",
@@ -90,7 +91,7 @@ function Cell({ label, value, tone = "none", strong = false }: { label: string; 
     <div className="min-w-0 rounded-2xl border border-line bg-surface p-4 transition-colors sm:p-5 duration-300 hover:border-line-strong hover:bg-[var(--surface-hover)]">
       <dt className="t-caption">{label}</dt>
       <dd className={`t-metric mt-2 ${strong ? "text-2xl sm:text-3xl" : "text-xl sm:text-2xl"} ${value === null ? "!text-sm !font-normal text-faint" : tone === "none" ? "" : TONE_TEXT[tone]}`}>
-        {value ?? "Not available"}
+        {value === null ? "Not available" : <Odometer value={value} />}
       </dd>
     </div>
   );

@@ -4,6 +4,7 @@ import { GlassCard, GlassPanel } from "@/components/glass/GlassStatic";
 import { GlowCard } from "@/components/glass/Glass";
 import { ScrollArea } from "@/components/ScrollHints";
 import { Icon } from "@/components/Icon";
+import { Odometer } from "@/components/Odometer";
 
 const css = (o: Record<string, string | number>) => o as React.CSSProperties;
 
@@ -99,7 +100,7 @@ function MobileCategories({ model }: { model: SubModel }) {
                 <h4 className="text-base font-semibold">{c.label}</h4>
                 <p className="t-caption mt-1">{n > 1 ? "Day by day" : "Latest"}</p>
               </div>
-              <p className="t-metric num shrink-0 text-2xl text-accent">{last === null ? "—" : fmtX(last)}</p>
+              <p className="t-metric num shrink-0 text-2xl text-accent">{last === null ? "—" : <Odometer value={fmtX(last)} />}</p>
             </div>
             <ol className="mt-4">
               {c.values.map((v, i) => {
@@ -157,7 +158,7 @@ export function SubscriptionTotal({ model }: { model: SubModel }) {
               <div key={d} className="min-w-[4.25rem]">
                 <dt className="t-caption">{d}</dt>
                 <dd className={`t-metric mt-2 origin-left transition-transform duration-300 ${latest ? "text-4xl text-accent group-hover:scale-[1.06] sm:text-5xl lg:text-7xl" : "text-2xl text-muted sm:text-3xl"}`}>
-                  {v === null ? <span className="text-xl font-normal text-faint">—</span> : fmtX(v)}
+                  {v === null ? <span className="text-xl font-normal text-faint">—</span> : <Odometer value={fmtX(v)} />}
                 </dd>
                 {latest && n > 1 && (
                   <p className="trend-up t-small mt-2 inline-flex max-w-[6.5rem] items-start gap-1.5 text-[0.75rem] font-medium max-sm:leading-snug text-accent sm:max-w-none sm:items-center sm:text-[0.875rem]"><Icon name="up" size={14} />latest subscription</p>

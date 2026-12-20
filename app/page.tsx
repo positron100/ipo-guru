@@ -12,6 +12,7 @@ import { Typewriter } from "@/components/Typewriter";
 import { Spotlight } from "@/components/Spotlight";
 import { WarmIdle } from "@/components/nav/Prefetch";
 import { CardItem, CardPop, CardStagger } from "@/components/motion/CardStagger";
+import { Odometer } from "@/components/Odometer";
 
 // IPO Guru's free plan permits one request per minute. Keep its collection fetch cached
 // in the data layer, but do not fan it out across static-build workers.
@@ -49,7 +50,7 @@ export default async function Home() {
       <section className="grid items-stretch gap-8 sm:gap-10 lg:grid-cols-[1.1fr_1fr] lg:gap-14 xl:gap-20">
         <CardStagger gap={0.06} className="flex flex-col justify-center">
           <CardItem tilt={false}>
-            <div className="t-small inline-flex w-fit items-center gap-2 rounded-full border border-line bg-surface px-3.5 py-2 text-muted">
+            <div className={`t-small inline-flex w-fit items-center gap-2 rounded-full border border-line bg-surface px-3.5 py-2 text-muted ${available ? "fresh-pill" : ""}`}>
               {available ? <><span className="live-dot text-gain" aria-hidden /> Data fetched {dateTimeIST(fetchedAt)}</> : "Data temporarily unavailable"}
             </div>
           </CardItem>
@@ -94,7 +95,7 @@ export default async function Home() {
           <CardItem key={s.label}>
             <GlassCard className="h-full p-4 sm:p-6 lg:p-8">
               <p className="t-caption">{s.label}</p>
-              <p className="t-metric mt-3 text-4xl sm:mt-4 sm:text-5xl lg:text-6xl">{s.value}</p>
+              <p className="t-metric mt-3 text-4xl sm:mt-4 sm:text-5xl lg:text-6xl"><Odometer value={s.value} /></p>
               <p className="t-small mt-2 text-faint sm:mt-3 lg:truncate">{s.sub}</p>
             </GlassCard>
           </CardItem>

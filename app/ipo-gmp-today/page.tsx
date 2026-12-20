@@ -15,6 +15,7 @@ import { pct } from "@/lib/format";
 import { deriveIpo } from "@/lib/gmp";
 import { TONE_TEXT, toneOf } from "@/components/Gmp";
 import type { Ipo } from "@/lib/types";
+import { Odometer } from "@/components/Odometer";
 
 // The provider fetch has its own persistent revalidation policy. Rendering this
 // route on demand avoids concurrent static-build requests exhausting free-plan rate limits.
@@ -74,7 +75,7 @@ export default async function Page() {
         <CardStagger gap={0.06}>
           <CardItem tilt={false}>
             {available && fetchedAt ? (
-              <Fresh iso={fetchedAt} label="Data updated" className="rounded-full border border-line bg-surface px-3.5 py-2" />
+              <Fresh iso={fetchedAt} label="Data updated" className="fresh-pill rounded-full border border-line bg-surface px-3.5 py-2" />
             ) : (
               <span className="t-small inline-flex rounded-full border border-line bg-surface px-3.5 py-2 text-muted">Data temporarily unavailable</span>
             )}
@@ -96,15 +97,15 @@ export default async function Page() {
       </header>
 
       <CardStagger delay={0.08} gap={0.06} className="mt-6 grid grid-cols-2 gap-3 sm:mt-10 sm:gap-4 lg:grid-cols-4 lg:gap-6">
-        <CardItem><SummaryTile index={3} label={fallback ? "Closed, reporting GMP" : "Reporting GMP"} value={pool.length} sub={fallback ? "no open or upcoming IPO has a GMP" : "open + upcoming IPOs"} /></CardItem>
+        <CardItem><SummaryTile index={3} label={fallback ? "Closed, reporting GMP" : "Reporting GMP"} value={<Odometer value={String(pool.length)} />} sub={fallback ? "no open or upcoming IPO has a GMP" : "open + upcoming IPOs"} /></CardItem>
         <CardItem><SummaryTile
           index={4}
           label="Average GMP"
-          value={<span className={avg === null ? "" : TONE_TEXT[toneOf(avg)]}>{avg === null ? "–" : pct(avg)}</span>}
+          value={<span className={avg === null ? "" : TONE_TEXT[toneOf(avg)]}>{avg === null ? "–" : <Odometer value={pct(avg)!} />}</span>}
           sub="of upper band, across those IPOs"
         /></CardItem>
-        <CardItem><SummaryTile index={5} label="Premium / discount" value={<>{up} <span className="text-faint">/</span> {down}</>} sub={`${gains.length - up - down} flat`} /></CardItem>
-        <CardItem><SummaryTile index={6} label="Highest" value={top ? <span className={TONE_TEXT[toneOf(top.g)]}>{pct(top.g)}</span> : "–"} sub={top?.i.name ?? "no GMP reported"} /></CardItem>
+        <CardItem><SummaryTile index={5} label="Premium / discount" value={<><Odometer value={String(up)} /> <span className="text-faint">/</span> <Odometer value={String(down)} /></>} sub={`${gains.length - up - down} flat`} /></CardItem>
+        <CardItem><SummaryTile index={6} label="Highest" value={top ? <span className={TONE_TEXT[toneOf(top.g)]}><Odometer value={pct(top.g)!} /></span> : "–"} sub={top?.i.name ?? "no GMP reported"} /></CardItem>
       </CardStagger>
 
       <div className="mt-6 sm:mt-10"><Disclaimer /></div>
