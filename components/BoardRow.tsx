@@ -37,7 +37,7 @@ export function BoardRow({ r }: { r: Row }) {
   const stale = status === "closed" || status === "listed";
 
   return (
-    <GlowCard tilt={false} className="group [backdrop-filter:none] [-webkit-backdrop-filter:none] bg-[var(--surface-strong)]">
+    <GlowCard tilt={false} className="group [backdrop-filter:none] [-webkit-backdrop-filter:none] [content-visibility:auto] [contain-intrinsic-size:auto_140px] bg-[var(--surface-strong)]">
       <WarmLink warm href={`/ipo/${r.slug}`} className={`relative flex cursor-pointer flex-col gap-4 px-5 py-5 lg:grid lg:items-center lg:gap-6 lg:px-7 lg:py-6 ${ROW_COLS}`}>
         {/* identity */}
         <div className="flex min-w-0 items-center gap-4">

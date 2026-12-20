@@ -34,17 +34,32 @@ const smooth = () => (matchMedia("(prefers-reduced-motion: reduce)").matches ? "
 export function ScrollDownHint() {
   const [more, setMore] = useState(false);
   useEffect(() => {
-    const check = () => {
+    let maxScroll = 0;
+    let raf = 0;
+    const measure = () => {
       const el = document.documentElement;
-      const next = el.scrollHeight - el.clientHeight > 2 && scrollY + innerHeight < el.scrollHeight - 40;
+      maxScroll = el.scrollHeight - el.clientHeight;
+      check();
+    };
+    const check = () => {
+      raf = 0;
+      const next = maxScroll > 2 && window.scrollY < maxScroll - 40;
       setMore((p) => (p === next ? p : next));
     };
-    check();
-    addEventListener("scroll", check, { passive: true });
-    addEventListener("resize", check);
-    const ro = new ResizeObserver(check); // content height changes without any scroll event
+    const onScroll = () => {
+      if (!raf) raf = window.requestAnimationFrame(check);
+    };
+    measure();
+    addEventListener("scroll", onScroll, { passive: true });
+    addEventListener("resize", measure, { passive: true });
+    const ro = new ResizeObserver(measure); // content height changes without any scroll event
     ro.observe(document.body);
-    return () => { removeEventListener("scroll", check); removeEventListener("resize", check); ro.disconnect(); };
+    return () => {
+      if (raf) window.cancelAnimationFrame(raf);
+      removeEventListener("scroll", onScroll);
+      removeEventListener("resize", measure);
+      ro.disconnect();
+    };
   }, []);
   return <Chip dir="down" show={more} onClick={() => scrollBy({ top: innerHeight * 0.85, behavior: smooth() })} className="fixed bottom-[calc(1rem+env(safe-area-inset-bottom))] right-5 sm:bottom-6 sm:right-8 lg:right-12 [@media(hover:none)]:hidden" />;
 }

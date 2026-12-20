@@ -15,8 +15,7 @@
   --fg-muted: #52525b;
   --fg-faint: #6a6a73;
 
-  --scroll-p: 0;
-  --surface: rgb(255 255 255 / calc(0.62 + var(--scroll-p, 0) * 0.22));
+  --surface: rgb(255 255 255 / 0.72);
   --surface-strong: rgb(255 255 255 / 0.86);
   --surface-hover: rgb(255 255 255 / 0.85);
   --border: rgb(24 24 27 / 0.09);
@@ -48,7 +47,7 @@
 
   --page-max: 1840px;
   --blur: 16px;      /* glass surfaces */
-  --glass-blur: calc(14px + var(--scroll-p, 0) * 12px);
+  --glass-blur: 10px;
   --blur-sm: 8px;    /* small glass: pills, liquid indicators */
   --radius-sm: 8px;
   --radius-card: 16px;
@@ -74,7 +73,7 @@
   --fg-muted: #a1a5ad;
   --fg-faint: #878c96;
 
-  --surface: rgb(20 17 34 / calc(0.52 + var(--scroll-p, 0) * 0.28));
+  --surface: rgb(20 17 34 / 0.62);
   --surface-strong: rgb(24 25 29 / 0.88);
   --surface-hover: rgb(28 24 46 / 0.68);
   --border: rgb(196 181 253 / 0.14);
@@ -113,7 +112,7 @@
     --fg: #ededf0;
     --fg-muted: #a1a5ad;
     --fg-faint: #878c96;
-    --surface: rgb(20 17 34 / calc(0.52 + var(--scroll-p, 0) * 0.28));
+    --surface: rgb(20 17 34 / 0.62);
     --surface-strong: rgb(24 25 29 / 0.88);
     --surface-hover: rgb(28 24 46 / 0.68);
     --border: rgb(196 181 253 / 0.14);
@@ -269,8 +268,8 @@ button, summary, [role="radio"], [role="option"], [role="combobox"] { -webkit-ta
   .glass {
     position: relative;
     background: var(--surface);
-    -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(1.5);
-    backdrop-filter: blur(var(--glass-blur)) saturate(1.5);
+    -webkit-backdrop-filter: blur(var(--glass-blur));
+    backdrop-filter: blur(var(--glass-blur));
     border: 1px solid var(--border);
     box-shadow: var(--shadow-sm), inset 0 1px 0 var(--glass-highlight);
   }
@@ -448,7 +447,6 @@ button, summary, [role="radio"], [role="option"], [role="combobox"] { -webkit-ta
      Hover effects only exist where there is real hover (`hover: hover`), so touch devices get no sticky hover, only the press. */
   .interactive {
     transition: transform var(--dur-transition) var(--ease-out), border-color var(--dur-transition) var(--ease-out), box-shadow var(--dur-transition) var(--ease-out);
-    will-change: transform;
   }
   .interactive::before {
     content: "";
@@ -581,8 +579,8 @@ button, summary, [role="radio"], [role="option"], [role="combobox"] { -webkit-ta
 /* Cheap blur on small screens where backdrop-filter is costly. */
 @media (max-width: 640px) {
   :root {
-    --blur: 14px;
-    --glass-blur: calc(10px + var(--scroll-p, 0) * 8px);
+    --blur: 12px;
+    --glass-blur: 8px;
   }
 }
 
@@ -737,8 +735,6 @@ details[open]::details-content { block-size: auto; }
   display: flex;
   flex-direction: column;
   height: max-content;
-  will-change: transform;
-  backface-visibility: hidden;
   transition: transform 1250ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 .odometer-digit {
@@ -975,7 +971,7 @@ body:has([data-no-footer]) footer { display: none; }
 /* Touch / small screens: static glass cards drop their backdrop blur. Dozens of overlapping backdrop-filter layers are the single
    most expensive thing on a phone GPU, and over this page's flat background the blur is barely visible. The navbar and the open
    menu and floating dropdowns (`.glass-float`, which really do pass over content) keep theirs. */
-@media (hover: none), (max-width: 640px) {
+@media (hover: none), (max-width: 768px) {
   .glass:not(.nav-glass):not(.glass-float):not(#mobile-menu) { -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
 

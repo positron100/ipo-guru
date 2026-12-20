@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { usePathname } from "next/navigation";
 
 type CandleBehavior = "active" | "growing" | "shrinking" | "calm";
 
@@ -166,39 +165,8 @@ function drawRoundedRect(
  * pauses when offscreen or hidden, and renders a static frame under prefers-reduced-motion.
  */
 export function CandlestickBackdrop() {
-  const pathname = usePathname();
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
-
-  useEffect(() => {
-    let raf = 0;
-    let lastP = -1;
-
-    const syncScroll = () => {
-      raf = 0;
-      const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-      const span = Math.max(400, Math.min(maxScroll, 1800));
-      const p = clamp(window.scrollY / span, 0, 1);
-      if (Math.abs(p - lastP) > 0.002) {
-        lastP = p;
-        document.documentElement.style.setProperty("--scroll-p", p.toFixed(4));
-      }
-    };
-
-    const onScroll = () => {
-      if (!raf) raf = window.requestAnimationFrame(syncScroll);
-    };
-
-    syncScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll, { passive: true });
-
-    return () => {
-      if (raf) window.cancelAnimationFrame(raf);
-      window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
-    };
-  }, [pathname]);
 
   useEffect(() => {
     const container = containerRef.current;
@@ -269,7 +237,7 @@ export function CandlestickBackdrop() {
 
       width = nextWidth;
       height = nextHeight;
-      dpr = Math.min(window.devicePixelRatio || 1, nextWidth < 640 ? 1.5 : 2);
+      dpr = nextWidth < 640 ? 1 : Math.min(window.devicePixelRatio || 1, 1.25);
       canvas.width = Math.floor(width * dpr);
       canvas.height = Math.floor(height * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -425,18 +393,15 @@ export function CandlestickBackdrop() {
 
         const isExpandingBull = bullish && (i >= activeStart || c.targetClose > c.close + 0.008);
         if (isExpandingBull) {
-          ctx.save();
-          ctx.shadowColor = palette.bullGlow;
-          ctx.shadowBlur = 10;
-          ctx.fillStyle = grad;
-          drawRoundedRect(ctx, bodyX, bodyTop, bodyW, bodyH, 3);
+          ctx.globalAlpha = 0.26;
+          ctx.fillStyle = palette.bullGlow;
+          drawRoundedRect(ctx, bodyX - 2, bodyTop - 2, bodyW + 4, bodyH + 4, 5);
           ctx.fill();
-          ctx.restore();
-        } else {
-          ctx.fillStyle = grad;
-          drawRoundedRect(ctx, bodyX, bodyTop, bodyW, bodyH, 3);
-          ctx.fill();
+          ctx.globalAlpha = 1;
         }
+        ctx.fillStyle = grad;
+        drawRoundedRect(ctx, bodyX, bodyTop, bodyW, bodyH, 3);
+        ctx.fill();
       }
 
       if (!ready) {
@@ -445,9 +410,14 @@ export function CandlestickBackdrop() {
       }
     };
 
+    const FRAME_MS = 33;
     const tick = (now: number) => {
       if (document.hidden || reduceQuery.matches) {
         rafId = 0;
+        return;
+      }
+      if (lastTime && now - lastTime < FRAME_MS) {
+        rafId = window.requestAnimationFrame(tick);
         return;
       }
       if (paletteT !== paletteTarget) {
@@ -456,7 +426,7 @@ export function CandlestickBackdrop() {
         paletteT = p >= 1 ? paletteTarget : paletteFrom + (paletteTarget - paletteFrom) * eased;
         palette = lerpPalette(paletteT);
       }
-      const dt = lastTime ? Math.min(0.05, (now - lastTime) / 1000) : 0.016;
+      const dt = lastTime ? Math.min(0.05, (now - lastTime) / 1000) : 0.033;
       lastTime = now;
       stepSimulation(dt);
       draw();
