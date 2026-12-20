@@ -423,10 +423,7 @@ export function CandlestickBackdrop() {
           grad.addColorStop(1, palette.bearBottom);
         }
 
-        const isExpandingBull =
-          bullish &&
-          !document.documentElement.dataset.themeTransition &&
-          (i >= activeStart || c.targetClose > c.close + 0.008);
+        const isExpandingBull = bullish && (i >= activeStart || c.targetClose > c.close + 0.008);
         if (isExpandingBull) {
           ctx.save();
           ctx.shadowColor = palette.bullGlow;
