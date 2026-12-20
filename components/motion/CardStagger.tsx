@@ -1,11 +1,49 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
-import { motion, useReducedMotion, type Variants } from "framer-motion";
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
+import { motion, useReducedMotion, useScroll, useSpring, useTransform, type Variants } from "framer-motion";
 import { ease } from "@/components/motion/tokens";
 
 export const BOUNCE_SPRING = { type: "spring", stiffness: 540, damping: 18, mass: 0.75 } as const;
 export const PANEL_SPRING = { type: "spring", stiffness: 480, damping: 20, mass: 0.75 } as const;
+
+const InViewScrollContext = createContext(false);
+
+function useIsMobile(): boolean {
+  const [mobile, setMobile] = useState(false);
+  useEffect(() => {
+    const mq = window.matchMedia("(max-width: 767px)");
+    const sync = () => setMobile(mq.matches);
+    sync();
+    mq.addEventListener("change", sync);
+    return () => mq.removeEventListener("change", sync);
+  }, []);
+  return mobile;
+}
+
+/**
+ * Spring-damped scroll-scrubbed reveal for mobile cards: gradually reveals and settles
+ * proportionately to scroll position with zero React re-renders.
+ */
+function MobileScrollSpring({ children, className = "" }: { children: ReactNode; className?: string }) {
+  const wrapRef = useRef<HTMLDivElement>(null);
+  const { scrollYProgress } = useScroll({
+    target: wrapRef,
+    offset: ["start end", "end start"],
+  });
+  const smooth = useSpring(scrollYProgress, { stiffness: 210, damping: 24, mass: 0.5 });
+  const y = useTransform(smooth, [0, 0.18, 0.82, 1], [32, 0, 0, -32]);
+  const scale = useTransform(smooth, [0, 0.18, 0.82, 1], [0.92, 1, 1, 0.92]);
+  const opacity = useTransform(smooth, [0, 0.14, 0.86, 1], [0, 1, 1, 0]);
+
+  return (
+    <div ref={wrapRef} className={className}>
+      <motion.div className="h-full" style={{ y, scale, opacity }}>
+        {children}
+      </motion.div>
+    </div>
+  );
+}
 
 /**
  * Staggered card entrance with crisp elastic spring overshoot (~1.023x) and fast settle,
@@ -204,18 +242,20 @@ export function CardStagger({
   const triggered = useEntranceReady(reduce, inView, ref);
 
   return (
-    <motion.div
-      ref={ref}
-      className={className}
-      initial={reduce ? false : "hidden"}
-      animate={triggered ? "visible" : "hidden"}
-      variants={{
-        hidden: {},
-        visible: { transition: { staggerChildren: gap, delayChildren: delay } },
-      }}
-    >
-      {children}
-    </motion.div>
+    <InViewScrollContext.Provider value={inView}>
+      <motion.div
+        ref={ref}
+        className={className}
+        initial={reduce ? false : "hidden"}
+        animate={triggered ? "visible" : "hidden"}
+        variants={{
+          hidden: {},
+          visible: { transition: { staggerChildren: gap, delayChildren: delay } },
+        }}
+      >
+        {children}
+      </motion.div>
+    </InViewScrollContext.Provider>
   );
 }
 
@@ -229,7 +269,13 @@ export function CardItem({
   tilt?: boolean;
 }) {
   const reduce = useReducedMotion();
+  const isMobile = useIsMobile();
+  const parentInView = useContext(InViewScrollContext);
   const [settled, setSettled] = useState(Boolean(reduce));
+
+  if (isMobile && parentInView && !reduce) {
+    return <MobileScrollSpring className={`h-full ${className}`}>{children}</MobileScrollSpring>;
+  }
 
   return (
     <motion.div
@@ -263,10 +309,16 @@ export function CardPop({
   tilt?: boolean;
 }) {
   const reduce = useReducedMotion();
+  const isMobile = useIsMobile();
   const ref = useRef<HTMLDivElement>(null);
-  const triggered = useEntranceReady(reduce, inView, ref);
+  const mobileMode = Boolean(isMobile && inView && !reduce);
+  const triggered = useEntranceReady(reduce, inView && !mobileMode, ref);
   const [settled, setSettled] = useState(Boolean(reduce));
   const springCfg = tilt ? BOUNCE_SPRING : PANEL_SPRING;
+
+  if (mobileMode) {
+    return <MobileScrollSpring className={className}>{children}</MobileScrollSpring>;
+  }
 
   return (
     <motion.div
