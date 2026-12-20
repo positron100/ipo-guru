@@ -222,7 +222,7 @@ export function CandlestickBackdrop() {
     let paletteFrom = paletteT;
     let paletteTarget = paletteT;
     let paletteStart = 0;
-    const PALETTE_FADE_MS = 1800;
+    const PALETTE_FADE_MS = 1200;
     let palette = lerpPalette(paletteT);
     let rafId = 0;
     let lastTime = 0;

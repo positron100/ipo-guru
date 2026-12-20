@@ -593,16 +593,8 @@ button, summary, [role="radio"], [role="option"], [role="combobox"] { -webkit-ta
    --------------------------------------------------------------------------- */
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
-::view-transition-group(root),
-::view-transition-group(candle-canvas) { animation: none; }
-::view-transition-old(root),
-::view-transition-new(root),
-::view-transition-new(candle-canvas) { animation: none; mix-blend-mode: normal; }
-
-html[data-theme-transition] .candle-canvas { view-transition-name: candle-canvas; }
-html[data-theme-transition]::view-transition-group(root) { z-index: 1; }
-html[data-theme-transition]::view-transition-group(candle-canvas) { z-index: 2; pointer-events: none; }
-html[data-theme-transition]::view-transition-old(candle-canvas) { display: none; }
+::view-transition-group(root) { animation: none; }
+::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
 html[data-theme-transition]::view-transition-old(root) { z-index: 1; }
 html[data-theme-transition]::view-transition-new(root) {
   z-index: 2;
