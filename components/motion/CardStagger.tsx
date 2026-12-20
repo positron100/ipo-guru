@@ -50,7 +50,7 @@ function DesktopScrollSpring({ children, className = "" }: { children: ReactNode
 
   return (
     <div ref={wrapRef} className={className} style={{ perspective: 800 }}>
-      <motion.div className="h-full" style={{ y, scale, rotateX, rotate, opacity, transformOrigin: "center center" }}>
+      <motion.div className="h-full w-full" style={{ y, scale, rotateX, rotate, opacity, transformOrigin: "center center" }}>
         {children}
       </motion.div>
     </div>
