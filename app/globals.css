@@ -972,7 +972,42 @@ body:has([data-no-footer]) footer { display: none; }
    most expensive thing on a phone GPU, and over this page's flat background the blur is barely visible. The navbar and the open
    menu and floating dropdowns (`.glass-float`, which really do pass over content) keep theirs. */
 @media (hover: none), (max-width: 768px) {
-  .glass:not(.nav-glass):not(.glass-float):not(#mobile-menu) { -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .glass:not(.glass-float):not(#mobile-menu) { -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .nav-glass, .nav-glass[data-scrolled="true"], .search-glass { background: var(--surface-strong); }
+}
+
+@keyframes scroll-card-arc {
+  0% {
+    opacity: 0;
+    transform: perspective(800px) translate3d(0, 56px, 0) scale(0.86) rotateX(14deg) rotate(-2.2deg);
+  }
+  18% {
+    opacity: 0.9;
+    transform: perspective(800px) translate3d(0, 10px, 0) scale(0.97) rotateX(2.5deg) rotate(-0.4deg);
+  }
+  28%, 72% {
+    opacity: 1;
+    transform: perspective(800px) translate3d(0, 0, 0) scale(1) rotateX(0deg) rotate(0deg);
+  }
+  82% {
+    opacity: 0.9;
+    transform: perspective(800px) translate3d(0, -10px, 0) scale(0.975) rotateX(-2.5deg) rotate(0.4deg);
+  }
+  100% {
+    opacity: 0;
+    transform: perspective(800px) translate3d(0, -50px, 0) scale(0.88) rotateX(-13deg) rotate(2.2deg);
+  }
+}
+@supports (animation-timeline: view()) {
+  .scroll-card {
+    animation: scroll-card-arc linear both;
+    animation-timeline: view();
+    animation-range: entry 0% exit 100%;
+    transform-origin: center center;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .scroll-card { animation: none !important; opacity: 1 !important; transform: none !important; }
 }
 
 /* Touch: every control gets a >=44px hit area by growing an invisible ::after, so the visible layout is untouched and desktop (fine pointer)

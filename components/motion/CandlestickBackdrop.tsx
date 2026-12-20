@@ -484,6 +484,18 @@ export function CandlestickBackdrop() {
     mo.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
     darkQuery.addEventListener("change", onThemeChange);
 
+    let scrollPauseTimer = 0;
+    const touchQuery = window.matchMedia("(hover: none), (max-width: 767px)");
+    const onTouchScroll = () => {
+      if (!touchQuery.matches || reduceQuery.matches) return;
+      stopLoop();
+      window.clearTimeout(scrollPauseTimer);
+      scrollPauseTimer = window.setTimeout(() => {
+        if (!document.hidden && !reduceQuery.matches) startLoop();
+      }, 140);
+    };
+    window.addEventListener("scroll", onTouchScroll, { passive: true });
+
     const onReduceChange = () => {
       if (reduceQuery.matches) {
         stopLoop();
@@ -496,6 +508,8 @@ export function CandlestickBackdrop() {
 
     return () => {
       stopLoop();
+      window.clearTimeout(scrollPauseTimer);
+      window.removeEventListener("scroll", onTouchScroll);
       ro.disconnect();
       mo.disconnect();
       document.removeEventListener("visibilitychange", onVisibility);

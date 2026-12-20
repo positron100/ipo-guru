@@ -9,11 +9,32 @@ export const PANEL_SPRING = { type: "spring", stiffness: 480, damping: 20, mass:
 
 const InViewScrollContext = createContext(false);
 
+function useNativeMobileScroll(): boolean {
+  const [native, setNative] = useState(false);
+  useEffect(() => {
+    const mq = window.matchMedia("(max-width: 767px), (hover: none)");
+    const supported = CSS.supports("animation-timeline", "view()");
+    const sync = () => setNative(mq.matches && supported);
+    sync();
+    mq.addEventListener("change", sync);
+    return () => mq.removeEventListener("change", sync);
+  }, []);
+  return native;
+}
+
 /**
- * Spring-damped scroll-scrubbed reveal for cards: gradually reveals and settles
- * proportionately to scroll position with zero React re-renders.
+ * Spring-damped scroll-scrubbed reveal for cards: uses GPU-composited CSS `animation-timeline: view()`
+ * on mobile/touch devices, and Framer Motion `useScroll` + `useSpring` on desktop.
  */
 function MobileScrollSpring({ children, className = "" }: { children: ReactNode; className?: string }) {
+  const native = useNativeMobileScroll();
+  if (native) {
+    return <div className={`scroll-card ${className}`}>{children}</div>;
+  }
+  return <DesktopScrollSpring className={className}>{children}</DesktopScrollSpring>;
+}
+
+function DesktopScrollSpring({ children, className = "" }: { children: ReactNode; className?: string }) {
   const wrapRef = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({
     target: wrapRef,
