@@ -20,7 +20,7 @@ export default function Page() {
   return (
     <>
       <div data-no-footer hidden />
-      <div className="mt-0 grid items-center gap-10 sm:-mb-2 lg:mt-3 lg:grid-cols-[minmax(0,36rem)_minmax(0,38rem)] lg:justify-center lg:gap-12">
+      <div className="mt-0 grid items-center gap-10 sm:-mb-2 lg:mt-3 lg:grid-cols-[minmax(0,36rem)_minmax(0,34rem)] lg:justify-center lg:gap-12">
         {/* Editorial introduction to the letter: open and light, so the letter stays the centrepiece. */}
         <CardStagger gap={0.06}>
           <CardItem tilt={false}>
