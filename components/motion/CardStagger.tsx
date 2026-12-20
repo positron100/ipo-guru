@@ -41,12 +41,12 @@ function DesktopScrollSpring({ children, className = "" }: { children: ReactNode
     offset: ["start end", "end start"],
   });
   const smooth = useSpring(scrollYProgress, { stiffness: 120, damping: 22, mass: 0.8, restDelta: 0.0005 });
-  const stops = [0, 0.08, 0.17, 0.28, 0.72, 0.83, 0.92, 1];
-  const y = useTransform(smooth, stops, [60, 34, 12, 0, 0, -10, -30, -52]);
-  const scale = useTransform(smooth, stops, [0.86, 0.92, 0.97, 1, 1, 0.975, 0.93, 0.88]);
-  const rotateX = useTransform(smooth, stops, [16, 9, 3, 0, 0, -3, -9, -15]);
-  const rotate = useTransform(smooth, stops, [-2.5, -1.4, -0.4, 0, 0, 0.4, 1.4, 2.5]);
-  const opacity = useTransform(smooth, stops, [0, 0.45, 0.88, 1, 1, 0.88, 0.45, 0]);
+  const stops = [0, 0.08, 0.15, 0.24, 0.76, 0.85, 0.92, 1];
+  const y = useTransform(smooth, stops, [36, 20, 8, 0, 0, -8, -18, -32]);
+  const scale = useTransform(smooth, stops, [0.9, 0.94, 0.975, 1, 1, 0.975, 0.94, 0.9]);
+  const rotateX = useTransform(smooth, stops, [12, 6.5, 2.5, 0, 0, -2.5, -6.5, -12]);
+  const rotate = useTransform(smooth, stops, [-2, -1.1, -0.4, 0, 0, 0.4, 1.1, 2]);
+  const opacity = useTransform(smooth, stops, [0.35, 0.68, 0.92, 1, 1, 0.92, 0.68, 0.35]);
 
   return (
     <div ref={wrapRef} className={className} style={{ perspective: 800 }}>
