@@ -25,9 +25,6 @@ export function Timeline({ stages }: { stages: readonly Stage[] }) {
     <CardPop inView>
     <GlassPanel className="p-5 sm:p-9 lg:p-12">
       <ol className="relative grid gap-6 sm:gap-8 md:grid-cols-6 md:gap-0">
-        {/* vertical rail (mobile) */}
-        <div className="absolute bottom-3 left-[11px] top-3 w-px bg-line md:hidden" aria-hidden />
-        <div className="absolute left-[11px] top-3 w-px bg-accent md:hidden" style={{ height: `calc(${progress}% - 0px)`, transformOrigin: "top" }} aria-hidden />
         {/* horizontal rail (md+): spans first to last marker centre */}
         <div className="absolute left-[calc(100%/12)] right-[calc(100%/12)] top-[11px] hidden h-px bg-line md:block" aria-hidden />
         <div className="absolute left-[calc(100%/12)] top-[11px] hidden h-px md:block" style={{ width: `calc((100% - 100%/6) * ${progress / 100})` }} aria-hidden>
@@ -37,8 +34,17 @@ export function Timeline({ stages }: { stages: readonly Stage[] }) {
         {stages.map((s, i) => {
           const st = states[i];
           return (
-            <li key={s.label} className="relative" aria-current={st === "current" ? "step" : undefined}>
-              <CardPop inView delay={i * 0.05} y={14} scale={0.9} className="flex items-start gap-4 md:flex-col md:items-center md:gap-3 md:text-center">
+            <li
+              key={s.label}
+              className="relative flex items-start gap-4 md:flex-col md:items-center md:gap-3 md:text-center"
+              aria-current={st === "current" ? "step" : undefined}
+            >
+              {i < stages.length - 1 && (
+                <span
+                  aria-hidden
+                  className={`absolute left-[11px] top-[23px] -bottom-6 w-px sm:-bottom-8 md:hidden ${i < reached ? "bg-accent" : "bg-line"}`}
+                />
+              )}
               <span
                 className={`relative z-10 grid size-[23px] shrink-0 place-items-center rounded-full border-2 transition-colors ${
                   st === "done" ? "border-accent bg-accent text-accent-fg"
@@ -58,7 +64,6 @@ export function Timeline({ stages }: { stages: readonly Stage[] }) {
                 </div>
                 <span className="sr-only">{st === "done" ? "Completed" : st === "current" ? "Next stage" : st === "next" ? "Upcoming" : ""}</span>
               </div>
-              </CardPop>
             </li>
           );
         })}
