@@ -11,7 +11,7 @@ const intEnv = (name: string, fallback: number, min: number): number => {
   return n;
 };
 
-export type ProviderId = "ipoguru" | "ipowatch";
+export type ProviderId = "ipoguru" | "ipowatch" | "alphave";
 
 /** Why the IPO Watch scraper must not run, or null when it may. Pure so it can be tested. */
 export function scraperBlockReason(cfg: ReturnType<typeof ipoConfig>, nodeEnv: string | undefined): string | null {
@@ -23,7 +23,7 @@ export function scraperBlockReason(cfg: ReturnType<typeof ipoConfig>, nodeEnv: s
 
 export function ipoConfig() {
   return {
-    /** IPO_DATA_PROVIDER: ipoguru (default) | ipowatch. */
+    /** IPO_DATA_PROVIDER: ipoguru (default) | ipowatch | alphave (local development). */
     provider: (process.env.IPO_DATA_PROVIDER ?? "ipoguru").trim().toLowerCase(),
     /** How long fetched data is reused before it may be refreshed. Pages never call providers directly. */
     ipoguruRevalidateSeconds: intEnv("IPOGURU_REVALIDATE_SECONDS", 10_800, 60),

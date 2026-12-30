@@ -22,8 +22,14 @@ export function derive(
   };
 }
 
-export const deriveIpo = (i: Ipo): Derived =>
-  derive(i.priceBand.max, i.lotSize, i.gmp?.value ?? null, i.gmp?.providerPct ?? null);
+export const referencePrice = (i: Ipo) => i.listing.issuePrice ?? i.priceBand.max;
+
+export function deriveIpo(i: Ipo): Derived {
+  const price = referencePrice(i);
+  const derived = derive(price, i.lotSize, i.gmp?.value ?? null, i.gmp?.providerPct ?? null);
+  const quantity = i.minimumApplicationShares ?? i.lotSize;
+  return { ...derived, minInvestment: price !== null && price > 0 && quantity !== null ? price * quantity : null };
+}
 
 export function demo() {
   const assert = (c: boolean, m: string) => { if (!c) throw new Error(m); };

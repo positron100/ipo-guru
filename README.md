@@ -104,3 +104,12 @@ With the scraper provider, detail pages render on demand instead of at build tim
 ## More
 
 Architecture, provider details, data rules, design and motion system, mobile approach, known limitations and suggested next steps are in [`HANDOVER.md`](HANDOVER.md).
+## Alphave local proof of concept
+
+Set `IPO_DATA_PROVIDER=alphave` in `.env.local` and run `npm run dev -- --hostname 127.0.0.1`. No credentials are required. To switch back, set `IPO_DATA_PROVIDER=ipoguru` and restart the development server. Production and Vercel reject the Alphave setting; keep the existing production provider configuration.
+
+The scraper reads the public `/ipo` catalog and fetches `/ipo/[slug]` on demand. The GMP, subscription-status, allotment-status and DRHP subpages were sampled for equivalence. The base page includes the same data families, so a normal detail load uses one HTML request. The parser reads embedded Next.js props as JSON and Cheerio reads the rendered minimum-application table. Missing or changed payloads are parse failures.
+
+Local validated results are cached for five minutes for the catalog and open details, 30 minutes for upcoming details, 15 minutes for closed details and 24 hours for listed details. A failed refresh retains the last valid local entry and its source timestamps. The local cache resets with the development server. The client checks robots.txt hourly, allows one request at a time, spaces requests by three seconds, and applies an eight-second request timeout. It stops on access denial and pauses on rate limiting. The existing Vercel Runtime Cache and cron jobs continue to serve IPO Guru.
+
+The public crawler rules permit the IPO page paths checked at the time of development. Production automation and public redistribution still require applicable rights. No production Alphave connectivity test has been performed.

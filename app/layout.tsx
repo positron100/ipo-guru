@@ -53,7 +53,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
           <ScrollDownHint />
           <RoutePrefetcher />
           <RouteProgress />
-          <main id="main" className="page relative z-10 flex-1 pb-8 pt-28 sm:pt-36">{children}</main>
+          <main id="main" className="page relative z-10 flex-1 pb-8 pt-28 max-sm:overflow-x-clip sm:pt-36">{children}</main>
           <footer className="page relative z-10 pb-6">
             <CardPop inView y={16} scale={0.94}>
               <div className="glass glass-panel space-y-2 p-6 text-sm leading-relaxed text-faint lg:p-8">

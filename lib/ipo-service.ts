@@ -30,7 +30,13 @@ export function mergeIpo(base: Ipo, extra: Ipo): Ipo {
     freshIssueCr: pick(base.freshIssueCr, extra.freshIssueCr),
     offerForSale: pick(base.offerForSale, extra.offerForSale),
     lotSize: pick(base.lotSize, extra.lotSize),
+    minimumApplicationShares: extra.minimumApplicationShares ?? base.minimumApplicationShares,
     listingExchange: pick(base.listingExchange, extra.listingExchange),
+    listing: {
+      issuePrice: pick(base.listing.issuePrice, extra.listing.issuePrice),
+      listingPrice: pick(base.listing.listingPrice, extra.listing.listingPrice),
+      gainPct: pick(base.listing.gainPct, extra.listing.gainPct),
+    },
     dates,
     status: resolveStatus(base.status, base.status === "listed", dates, istToday()),
   };
@@ -100,10 +106,20 @@ export class IpoService {
     const g = ok(gmp, "GMP");
     if (g) {
       // The per-IPO page carries timestamped readings, so its latest one beats a listing value without a time.
-      ipo = { ...ipo, history: g.history, gmp: g.current ?? ipo.gmp };
+      const current = g.current;
+      const baseTime = ipo.gmp?.updatedAt;
+      ipo = { ...ipo, history: g.history, gmp: current && (!baseTime || (current.updatedAt && Date.parse(current.updatedAt) >= Date.parse(baseTime))) ? current : ipo.gmp };
     }
     const s = ok(subscription, "subscription");
-    if (s) ipo = { ...ipo, subscription: { ...s, updatedAtLabel: s.updatedAtLabel ?? ipo.subscription?.updatedAtLabel ?? null } };
+    if (s) {
+      const base = ipo.subscription;
+      const latest = base?.updatedAt && (!s.updatedAt || Date.parse(base.updatedAt) > Date.parse(s.updatedAt)) ? base : s;
+      ipo = {
+        ...ipo,
+        subscriptionTotalX: latest.latest.total ?? ipo.subscriptionTotalX,
+        subscription: { ...s, latest: latest.latest, updatedAt: latest.updatedAt, updatedAtLabel: latest.updatedAtLabel ?? base?.updatedAtLabel ?? null },
+      };
+    }
     const { ipo: validated, warnings } = validateIpo(ipo);
     for (const w of warnings) this.log.warn(`[ipo] ${w}`);
     return { ipo: validated, fetchedAt: found.fetchedAt };

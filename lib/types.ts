@@ -13,6 +13,7 @@ export interface Ipo {
   /** Offer for sale; providers quote it in crores or shares, so keep the raw text and a parsed crore value when present. */
   offerForSale: { raw: string; cr: number | null } | null;
   lotSize: number | null;
+  minimumApplicationShares?: number | null;
   listingExchange: string | null;
   /** Calendar dates as YYYY-MM-DD (IST days). */
   dates: {
@@ -51,12 +52,14 @@ export interface GmpPoint {
 
 /** Normalized category keys: qib, nii, bnii, snii, retail, employee, shareholder, anchor, others, total; unknown labels are slugified. */
 export interface SubscriptionDay {
+  updatedAt?: string | null;
   day: number | null;
   label: string;
   categories: Record<string, number | null>;
 }
 
 export interface SubscriptionData {
+  updatedAt?: string | null;
   days: SubscriptionDay[];
   /** Most recent known values per category. */
   latest: Record<string, number | null>;

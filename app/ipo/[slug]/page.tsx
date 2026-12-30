@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getIpo, getIpoDetail } from "@/lib/ipo-data";
-import { deriveIpo } from "@/lib/gmp";
+import { deriveIpo, referencePrice } from "@/lib/gmp";
 import { breadcrumbLd, ipoMetadata, STATUS_LABEL } from "@/lib/seo";
 import { crore, dateOnly, dateTimeIST, rupee, signedRupee, times } from "@/lib/format";
 import { siteUrl } from "@/lib/site";
@@ -70,6 +70,7 @@ export default async function Page({ params }: Props) {
   if (!found) notFound();
   const { ipo, fetchedAt } = found;
   const d = deriveIpo(ipo);
+  const reference = ipo.listing.issuePrice !== null ? "final issue price" : "upper price band";
   const gmp = ipo.gmp?.value ?? null;
   const gmpUpdatedAt = ipo.gmp?.updatedAt ?? null;
   const board = ipo.board === "SME" ? "SME" : ipo.board === "MAINBOARD" ? "Mainboard" : null;
@@ -83,13 +84,13 @@ export default async function Page({ params }: Props) {
   if (ipo.priceBand.max !== null)
     faq.push({ q: `What is the ${ipo.name} IPO price band?`, a: `The upper end of the price band is ${rupee(ipo.priceBand.max)} per share${ipo.priceBand.min !== null && ipo.priceBand.min !== ipo.priceBand.max ? ` and the lower end is ${rupee(ipo.priceBand.min)}` : ""}.` });
   if (d.minInvestment !== null)
-    faq.push({ q: `What is the minimum investment for the ${ipo.name} IPO?`, a: `One lot is ${ipo.lotSize} shares, which at the upper band comes to ${rupee(d.minInvestment)}.` });
+    faq.push({ q: `What is the minimum investment for the ${ipo.name} IPO?`, a: `The minimum application is ${ipo.minimumApplicationShares ?? ipo.lotSize} shares, which at the ${reference} comes to ${rupee(d.minInvestment)}.` });
   if (ipo.dates.open && ipo.dates.close)
     faq.push({ q: `When does the ${ipo.name} IPO open and close?`, a: `Subscription opens on ${dateOnly(ipo.dates.open)} and closes on ${dateOnly(ipo.dates.close)}.` });
   if (ipo.dates.listing)
     faq.push({ q: `When is the ${ipo.name} listing date?`, a: `The listing date is ${dateOnly(ipo.dates.listing)}.` });
   if (d.estListingPrice !== null)
-    faq.push({ q: `How is the estimated listing price calculated?`, a: `We add the reported GMP (${signedRupee(gmp)}) to the upper price band (${rupee(ipo.priceBand.max)}), giving ${rupee(d.estListingPrice)}. This is arithmetic on unofficial data, not a prediction.` });
+    faq.push({ q: `How is the estimated listing price calculated?`, a: `We add the reported GMP (${signedRupee(gmp)}) to the ${reference} (${rupee(referencePrice(ipo))}), giving ${rupee(d.estListingPrice)} as an unofficial estimate.` });
 
   const bandLabel =
     ipo.priceBand.max === null ? null
@@ -189,11 +190,11 @@ export default async function Page({ params }: Props) {
           <CardItem><Metric size="sm" label="Fresh issue" value={crore(ipo.freshIssueCr)} /></CardItem>
           <CardItem><Metric size="sm" label="Offer for sale" value={ipo.offerForSale ? (ipo.offerForSale.cr !== null ? crore(ipo.offerForSale.cr) : ipo.offerForSale.raw) : null} /></CardItem>
           <CardItem><Metric size="sm" label="Listing on" value={ipo.listingExchange} /></CardItem>
-          <CardItem><Metric size="sm" label="Minimum investment" value={rupee(d.minInvestment)} /></CardItem>
+          <CardItem><Metric size="sm" label="Minimum investment" value={rupee(d.minInvestment)} sub={ipo.minimumApplicationShares ? `${ipo.minimumApplicationShares.toLocaleString("en-IN")} shares per minimum application` : null} /></CardItem>
           <CardItem><Metric size="sm" label="Board" value={board} /></CardItem>
           <CardItem><Metric size="sm" label="Issue size" value={crore(ipo.issueSizeCr)} /></CardItem>
         </CardStagger></div>
-        <p className="t-small mt-4 text-faint">Minimum investment = upper price band × lot size.</p>
+        <p className="t-small mt-4 text-faint">Minimum investment = {reference} × minimum application shares.</p>
       </Section>
 
       </div>
@@ -222,7 +223,7 @@ export default async function Page({ params }: Props) {
           {ipo.listing.listingPrice !== null ? (
             <CardPop inView>
               <GlassPanel className="grid gap-4 p-5 sm:grid-cols-3 sm:gap-6 sm:p-6">
-                <Out label="Issue price" value={rupee(ipo.listing.issuePrice ?? ipo.priceBand.max)} />
+                <Out label="Final issue price" value={rupee(ipo.listing.issuePrice)} />
                 <Out label="Listing price" value={rupee(ipo.listing.listingPrice)} />
                 <div>
                   <div className="t-caption">Listing gain</div>

@@ -8,6 +8,7 @@ import { SubscriptionChart } from "./SubscriptionChart";
 import type { Series } from "./SubscriptionChart";
 import { SubscriptionMatrix, SubscriptionTotal } from "./SubscriptionMatrix";
 import { SubscriptionInsight } from "./SubscriptionInsight";
+import { dateTimeIST } from "@/lib/format";
 
 /** Cool, muted line colours (Total uses the accent). Colour is only an identifier; the legend pills and the table carry the names. */
 const PALETTE = ["#38bdf8", "#a78bfa", "#2dd4bf", "#fb923c", "#f472b6", "#94a3b8", "#facc15"];
@@ -49,6 +50,7 @@ export function SubscriptionSection({ data }: { data: SubscriptionData }) {
       <div className="max-sm:border-t max-sm:border-line max-sm:pt-10">
         <h3 className="t-h2">Category-wise subscription</h3>
         <p className="t-body mt-2 mb-6">Exact multiples by investor category and day. The latest day is highlighted.</p>
+        {data.updatedAt && <p className="t-small mb-4 text-faint">Subscription updated <time dateTime={data.updatedAt}>{dateTimeIST(data.updatedAt)}</time></p>}
         <InView className="space-y-4 lg:space-y-5">
           <CardPop inView>
             <div className="space-y-4 lg:space-y-5">

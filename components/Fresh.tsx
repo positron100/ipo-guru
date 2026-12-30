@@ -32,7 +32,7 @@ export function Fresh({ iso, label = "Updated", className = "" }: { iso: string;
   return (
     <span className={`t-small inline-flex items-center gap-2 text-muted ${className}`} title={dateTimeIST(iso)}>
       <span className={`live-dot ${old ? "text-faint" : "text-gain"}`} aria-hidden />
-      {label} <time dateTime={iso} suppressHydrationWarning>{text}</time>
+      {label} <time dateTime={iso} suppressHydrationWarning>{text}</time>{old && " · Stale"}
     </span>
   );
 }

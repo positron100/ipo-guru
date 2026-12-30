@@ -9,7 +9,12 @@ const toRegex = (pattern: string): RegExp => {
   return new RegExp(`^${esc.endsWith("$") ? esc.slice(0, -1) + "$" : esc}`);
 };
 
-export function parseRobots(text: string): RobotsRules {
+export function parseRobots(text: string, userAgent = "*"): RobotsRules {
+  const token = userAgent.split("/")[0].toLowerCase();
+  const hasSpecific = token !== "*" && text.split(/\r?\n/).some((line) =>
+    line.replace(/#.*/, "").trim().toLowerCase().match(/^user-agent\s*:\s*(\S+)$/)?.[1] === token,
+  );
+  const selected = hasSpecific ? token : "*";
   const rules: RobotsRules = { disallow: [], allow: [] };
   let inStar = false;
   let lastWasAgent = false;
@@ -21,7 +26,8 @@ export function parseRobots(text: string): RobotsRules {
     const key = line.slice(0, idx).trim().toLowerCase();
     const value = line.slice(idx + 1).trim();
     if (key === "user-agent") {
-      inStar = lastWasAgent ? inStar || value === "*" : value === "*";
+      const matches = value.toLowerCase() === selected;
+      inStar = lastWasAgent ? inStar || matches : matches;
       lastWasAgent = true;
       continue;
     }

@@ -7,6 +7,7 @@ import { IpoGuruProvider } from "./providers/ipoguru-provider";
 import { IpoGuruCachedProvider } from "./providers/ipoguru-cache";
 import { IpoWatchHttpClient } from "./providers/ipowatch/client";
 import { IpoWatchProvider } from "./providers/ipowatch/provider";
+import { AlphaveProvider } from "./providers/alphave/provider";
 import { ProviderError } from "./providers/types";
 import type { IpoDataProvider } from "./providers/types";
 import type { Ipo } from "./types";
@@ -14,6 +15,11 @@ import type { Ipo } from "./types";
 /** Pick the provider from IPO_DATA_PROVIDER. Pages and components only ever see IpoService. */
 export function createProvider(env = ipoConfig()): IpoDataProvider {
   switch (env.provider) {
+    case "alphave":
+      if (process.env.NODE_ENV !== "development" || process.env.VERCEL === "1") {
+        throw new ProviderError("config", "Alphave is available only in local development");
+      }
+      return new AlphaveProvider();
     case "ipoguru":
       // Production pages must never trigger API calls. The daily cron route is
       // the only production code path that instantiates IpoGuruProvider directly.
@@ -24,7 +30,7 @@ export function createProvider(env = ipoConfig()): IpoDataProvider {
       return new IpoWatchProvider(new IpoWatchHttpClient());
     }
     default:
-      throw new ProviderError("config", `Unknown IPO_DATA_PROVIDER "${env.provider}" (expected ipoguru or ipowatch)`);
+      throw new ProviderError("config", `Unknown IPO_DATA_PROVIDER "${env.provider}" (expected ipoguru, ipowatch or alphave)`);
   }
 }
 

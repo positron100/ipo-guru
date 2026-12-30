@@ -90,7 +90,8 @@ export default async function Page() {
         <CardPop delay={0.1} y={18} scale={0.93}>
           <p className="t-body line-clamp-3 max-w-xl text-base sm:line-clamp-none sm:text-lg lg:pb-3">
             Grey-market premium is the unofficial extra (or discount) per share at which an IPO trades before listing. Here it is set against
-            each IPO&apos;s upper price band. &ldquo;Est. listing price&rdquo; is simply upper band + GMP, and GMP % is GMP ÷ upper band.
+            each IPO&apos;s reference price. We use the final issue price when available and the upper band otherwise.
+            &ldquo;Est. listing price&rdquo; is reference price + GMP, and GMP % is GMP ÷ reference price × 100.
             Neither is a forecast.
           </p>
         </CardPop>
@@ -102,7 +103,7 @@ export default async function Page() {
           index={4}
           label="Average GMP"
           value={<span className={avg === null ? "" : TONE_TEXT[toneOf(avg)]}>{avg === null ? "–" : <Odometer value={pct(avg)!} />}</span>}
-          sub="of upper band, across those IPOs"
+          sub="of the reference price, across those IPOs"
         /></CardItem>
         <CardItem><SummaryTile index={5} label="Premium / discount" value={<><Odometer value={String(up)} /> <span className="text-faint">/</span> <Odometer value={String(down)} /></>} sub={`${gains.length - up - down} flat`} /></CardItem>
         <CardItem><SummaryTile index={6} label="Highest" value={top ? <span className={TONE_TEXT[toneOf(top.g)]}><Odometer value={pct(top.g)!} /></span> : "–"} sub={top?.i.name ?? "no GMP reported"} /></CardItem>
@@ -111,7 +112,7 @@ export default async function Page() {
       <div className="mt-6 sm:mt-10"><Disclaimer /></div>
 
       {top ? (
-        <Section title={fallback ? "Top recent GMP" : "Top GMP mover"} note="Ranked by estimated gain: GMP ÷ upper band.">
+        <Section title={fallback ? "Top recent GMP" : "Top GMP mover"} note="Ranked by estimated gain relative to the reference price.">
           <CardPop inView tilt>
             <FeaturedMover ipo={top.i} rank={1} of={pool.length} />
           </CardPop>

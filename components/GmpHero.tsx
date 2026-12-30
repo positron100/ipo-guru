@@ -1,5 +1,5 @@
 import type { Ipo } from "@/lib/types";
-import { deriveIpo } from "@/lib/gmp";
+import { deriveIpo, referencePrice } from "@/lib/gmp";
 import { pct, rupee, signedRupee } from "@/lib/format";
 import { GlassPanel } from "@/components/glass/GlassStatic";
 import { CountUp } from "@/components/CountUp";
@@ -13,11 +13,11 @@ const GLOW = {
 } as const;
 
 /** Sentiment meter: centre = issue price; bar extends right (premium) or left (discount), capped at ±25%. */
-function Meter({ value }: { value: number }) {
+function Meter({ value, reference }: { value: number; reference: string }) {
   const w = Math.min(Math.abs(value), 25) / 25 * 50;
   const t = toneOf(value);
   return (
-    <div className="mt-6 sm:mt-8" role="img" aria-label={`Estimated ${pct(value)} versus the upper price band`}>
+    <div className="mt-6 sm:mt-8" role="img" aria-label={`Estimated ${pct(value)} versus the ${reference.toLowerCase()}`}>
       <div className="relative h-1.5 rounded-full bg-line">
         <div className="absolute inset-y-[-3px] left-1/2 w-px bg-line-strong" />
         <div
@@ -25,7 +25,7 @@ function Meter({ value }: { value: number }) {
           style={{ width: `${w}%`, [value < 0 ? "right" : "left"]: "50%", transformOrigin: value < 0 ? "right" : "left" }}
         />
       </div>
-      <div className="t-caption mt-2 flex justify-between normal-case tracking-normal"><span>Discount</span><span>Issue price</span><span>Premium</span></div>
+      <div className="t-caption mt-2 flex justify-between normal-case tracking-normal"><span>Discount</span><span>{reference}</span><span>Premium</span></div>
     </div>
   );
 }
@@ -33,6 +33,7 @@ function Meter({ value }: { value: number }) {
 export function GmpHero({ ipo }: { ipo: Ipo }) {
   const v = ipo.gmp?.value ?? null;
   const d = deriveIpo(ipo);
+  const reference = ipo.listing.issuePrice !== null ? "Final issue price" : "Upper band";
   const t = toneOf(v);
   const stale = ipo.status === "closed" || ipo.status === "listed";
   const updated = ipo.gmp?.updatedAt ?? null;
@@ -65,14 +66,14 @@ export function GmpHero({ ipo }: { ipo: Ipo }) {
               </span>
             )}
           </div>
-          {v !== null && d.estGainPct !== null && <Meter value={d.estGainPct} />}
+          {v !== null && d.estGainPct !== null && <Meter value={d.estGainPct} reference={reference} />}
         </div>
 
         <dl className="grid grid-cols-2 gap-3 sm:gap-4">
           <Cell label="Expected listing" value={rupee(d.estListingPrice)} strong />
           <Cell label="Listing gain" value={pct(d.estGainPct)} tone={toneOf(d.estGainPct)} />
           <Cell label="GMP per lot" value={signedRupee(d.gainPerLot)} tone={toneOf(d.gainPerLot)} />
-          <Cell label="Upper band" value={rupee(ipo.priceBand.max)} />
+          <Cell label={reference} value={rupee(referencePrice(ipo))} />
         </dl>
       </div>
 
@@ -80,7 +81,7 @@ export function GmpHero({ ipo }: { ipo: Ipo }) {
         {d.pctMismatch && (
           <li>The data provider&apos;s own GMP percentage ({pct(ipo.gmp!.providerPct)}) differs from the figure calculated here; treat both with caution.</li>
         )}
-        <li>Estimated price = upper band + GMP; estimated gain % = GMP ÷ upper band × 100. These are not forecasts of the actual listing price.</li>
+        <li>Estimated price = reference price + GMP. Estimated gain % = GMP ÷ reference price × 100.</li>
       </ul>
     </GlassPanel>
   );
