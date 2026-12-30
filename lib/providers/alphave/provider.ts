@@ -5,11 +5,14 @@ import { origin, parseCatalog, parseDetail, validSlug } from "./parse.ts";
 
 interface Entry<T> {
   value?: T;
+  failure?: { error: unknown };
   nextRefresh: number;
   pending?: Promise<T>;
 }
 
-/** Development-only cache. The production provider and Runtime Cache are independent. */
+type DataCache = <T>(key: string, seconds: number, load: () => Promise<T>) => Promise<T>;
+
+/** The local memo coalesces requests and retains last-good records during refresh failures. */
 export class AlphaveProvider implements IpoDataProvider {
   readonly name = "Alphave";
   readonly url = origin + "/ipo";
@@ -17,13 +20,18 @@ export class AlphaveProvider implements IpoDataProvider {
   private readonly catalog: Entry<IpoListResult> = { nextRefresh: 0 };
   private readonly details = new Map<string, Entry<Ipo>>();
   private readonly client: Pick<AlphaveClient, "page">;
+  private readonly dataCache?: DataCache;
 
-  constructor(client: Pick<AlphaveClient, "page"> = new AlphaveClient()) {
+  constructor(
+    client: Pick<AlphaveClient, "page"> = new AlphaveClient(),
+    dataCache?: DataCache,
+  ) {
     this.client = client;
+    this.dataCache = dataCache;
   }
 
   fetchUpcomingIpos(): Promise<IpoListResult> {
-    return this.cached(this.catalog, 300_000, async () => {
+    return this.cached(this.catalog, "catalog", 300, async () => {
       const html = await this.client.page("/ipo");
       const now = new Date();
       return { ipos: parseCatalog(html, now), fetchedAt: now.toISOString() };
@@ -37,8 +45,9 @@ export class AlphaveProvider implements IpoDataProvider {
     if (!base) return null;
     const entry = this.details.get(slug) ?? { nextRefresh: 0 };
     this.details.set(slug, entry);
-    const ttl = { open: 300_000, upcoming: 1_800_000, closed: 900_000, listed: 86_400_000 }[base.status];
-    return this.cached(entry, ttl, async () => parseDetail(await this.client.page(`/ipo/${slug}`), slug, new Date()));
+    const ttl = { open: 300, upcoming: 1800, closed: 900, listed: 86_400 }[base.status];
+    return this.cached(entry, `detail:${slug}`, ttl, async () =>
+      parseDetail(await this.client.page(`/ipo/${slug}`), slug, new Date()));
   }
 
   async fetchGmp(slug: string): Promise<GmpData | null> {
@@ -50,17 +59,28 @@ export class AlphaveProvider implements IpoDataProvider {
     return (await this.fetchIpoDetails(slug))?.subscription ?? null;
   }
 
-  private async cached<T>(entry: Entry<T>, ttl: number, refresh: () => Promise<T>): Promise<T> {
+  private async cached<T>(entry: Entry<T>, key: string, seconds: number, refresh: () => Promise<T>): Promise<T> {
     if (entry.pending) return entry.pending;
-    if (entry.value !== undefined && Date.now() < entry.nextRefresh) return entry.value;
+    if (Date.now() < entry.nextRefresh) {
+      if (entry.failure) throw entry.failure.error;
+      if (entry.value !== undefined) return entry.value;
+    }
     entry.pending = (async () => {
       try {
-        entry.value = await refresh();
-        entry.nextRefresh = Date.now() + ttl;
+        // Cache parsed data only. A failed parse rejects the cache loader, so
+        // an invalid HTTP 200 cannot replace a previously valid result.
+        entry.value = await (this.dataCache ? this.dataCache(key, seconds, refresh) : refresh());
+        entry.failure = undefined;
+        // Let the persistent cache determine freshness. A short local memo also
+        // prevents repeated revalidation if Next serves a stale cache entry.
+        entry.nextRefresh = Date.now() + (this.dataCache ? Math.min(seconds, 60) : seconds) * 1000;
         return entry.value;
       } catch (error) {
-        if (entry.value === undefined) throw error;
         entry.nextRefresh = Date.now() + 60_000;
+        if (entry.value === undefined) {
+          entry.failure = { error };
+          throw error;
+        }
         return entry.value;
       } finally {
         entry.pending = undefined;

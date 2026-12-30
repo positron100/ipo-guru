@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { ipoConfig, scraperBlockReason } from "./config.ts";
+import { alphaveBlockReason, ipoConfig, scraperBlockReason } from "./config.ts";
 
 const withEnv = (env: Record<string, string | undefined>, fn: () => void) => {
   const saved = { ...process.env };
@@ -39,5 +39,21 @@ test("scraper guard: off by default; production needs a second opt-in", () => {
   });
   withEnv({ IPO_SCRAPER_ENABLED: "true", IPOWATCH_ALLOW_PRODUCTION: "true" }, () => {
     assert.equal(scraperBlockReason(ipoConfig(), "production"), null);
+  });
+});
+
+test("Alphave requires its own explicit opt-in in production and on Vercel", () => {
+  for (const value of [undefined, "false", "1", "TRUE"]) {
+    withEnv({ ALPHAVE_ALLOW_PRODUCTION: value, IPOWATCH_ALLOW_PRODUCTION: "true" }, () => {
+      const cfg = ipoConfig();
+      assert.equal(alphaveBlockReason(cfg, "development", false), null);
+      assert.match(alphaveBlockReason(cfg, "production", false) ?? "", /ALPHAVE_ALLOW_PRODUCTION/);
+      assert.match(alphaveBlockReason(cfg, "development", true) ?? "", /ALPHAVE_ALLOW_PRODUCTION/);
+    });
+  }
+  withEnv({ ALPHAVE_ALLOW_PRODUCTION: "true", IPO_DATA_PROVIDER: undefined }, () => {
+    const cfg = ipoConfig();
+    assert.equal(alphaveBlockReason(cfg, "production", true), null);
+    assert.equal(cfg.provider, "ipoguru");
   });
 });

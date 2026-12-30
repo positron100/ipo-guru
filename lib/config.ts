@@ -21,10 +21,18 @@ export function scraperBlockReason(cfg: ReturnType<typeof ipoConfig>, nodeEnv: s
   return null;
 }
 
+export function alphaveBlockReason(cfg: ReturnType<typeof ipoConfig>, nodeEnv: string | undefined, onVercel: boolean): string | null {
+  if ((nodeEnv !== "development" || onVercel) && !cfg.alphaveAllowProduction) {
+    return "Alphave requires ALPHAVE_ALLOW_PRODUCTION=true outside local development";
+  }
+  return null;
+}
+
 export function ipoConfig() {
   return {
-    /** IPO_DATA_PROVIDER: ipoguru (default) | ipowatch | alphave (local development). */
+    /** IPO_DATA_PROVIDER: ipoguru (default) | ipowatch | alphave. */
     provider: (process.env.IPO_DATA_PROVIDER ?? "ipoguru").trim().toLowerCase(),
+    alphaveAllowProduction: process.env.ALPHAVE_ALLOW_PRODUCTION === "true",
     /** How long fetched data is reused before it may be refreshed. Pages never call providers directly. */
     ipoguruRevalidateSeconds: intEnv("IPOGURU_REVALIDATE_SECONDS", 10_800, 60),
     detailsRevalidateSeconds: intEnv("IPO_DETAILS_REVALIDATE_SECONDS", 86_400, 60),

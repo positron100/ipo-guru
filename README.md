@@ -30,7 +30,7 @@ npm run dev                  # http://localhost:3000
 
 ### Choosing a data source
 
-The build and the dev server fetch data, so one provider must be configured.
+Choose a provider for runtime IPO data. IPO Guru is used by default.
 
 **IPO Guru API (the code default).** Needs a key:
 
@@ -47,7 +47,7 @@ IPO_SCRAPER_ENABLED=true
 IPOWATCH_ALLOW_PRODUCTION=true   # only needed for `next build` / `next start`
 ```
 
-Without either, the build fails with `IPOGURU_API_KEY is not set`. That is intentional: a failed build is better than shipping empty, indexable pages.
+Local IPO Guru requests require a key. Production IPO Guru pages read a Runtime Cache snapshot populated by the protected refresh jobs. See the Alphave section below for its separate opt-in.
 
 ### Environment variables
 
@@ -55,9 +55,10 @@ See [`.env.example`](.env.example) for the full list. The important ones:
 
 | Variable | Purpose |
 |---|---|
-| `IPO_DATA_PROVIDER` | `ipoguru` (default) or `ipowatch` |
+| `IPO_DATA_PROVIDER` | `ipoguru` (default), `ipowatch`, or `alphave` |
 | `IPOGURU_API_KEY` | IPO Guru API key (server-only) |
 | `IPO_SCRAPER_ENABLED`, `IPOWATCH_ALLOW_PRODUCTION` | opt-ins for the scraper |
+| `ALPHAVE_ALLOW_PRODUCTION` | explicit opt-in for Alphave outside local development |
 | `SITE_URL` | public site URL for canonical links and the sitemap (no trailing slash). Set it in production |
 | `RESEND_API_KEY`, `CONTACT_EMAIL`, `EMAIL_FROM` | contact page email delivery via [Resend](https://resend.com). Optional: the page works, but sending fails until set |
 
@@ -91,7 +92,7 @@ Pages never call providers directly. They go through `lib/ipo-data.ts` and `IpoS
 
 1. Import the repository.
 2. Add environment variables: the provider variables above, plus `SITE_URL` (your deployed URL).
-3. Deploy. Pages are statically generated and revalidated every 4 hours.
+3. Deploy. The data-dependent pages render on demand. IPO Guru refreshes run on the existing protected Vercel schedule.
 
 With the scraper provider, detail pages render on demand instead of at build time. The scraper can be blocked from cloud IPs; if a build fails with a data-source error, see `HANDOVER.md` section 12.
 
@@ -104,12 +105,26 @@ With the scraper provider, detail pages render on demand instead of at build tim
 ## More
 
 Architecture, provider details, data rules, design and motion system, mobile approach, known limitations and suggested next steps are in [`HANDOVER.md`](HANDOVER.md).
-## Alphave local proof of concept
+## Alphave scraper
 
-Set `IPO_DATA_PROVIDER=alphave` in `.env.local` and run `npm run dev -- --hostname 127.0.0.1`. No credentials are required. To switch back, set `IPO_DATA_PROVIDER=ipoguru` and restart the development server. Production and Vercel reject the Alphave setting; keep the existing production provider configuration.
+Set `IPO_DATA_PROVIDER=alphave` in `.env.local` and run `npm run dev -- --hostname 127.0.0.1`. No credentials are required. To switch back, set `IPO_DATA_PROVIDER=ipoguru` and restart the development server.
 
 The scraper reads the public `/ipo` catalog and fetches `/ipo/[slug]` on demand. The GMP, subscription-status, allotment-status and DRHP subpages were sampled for equivalence. The base page includes the same data families, so a normal detail load uses one HTML request. The parser reads embedded Next.js props as JSON and Cheerio reads the rendered minimum-application table. Missing or changed payloads are parse failures.
 
-Local validated results are cached for five minutes for the catalog and open details, 30 minutes for upcoming details, 15 minutes for closed details and 24 hours for listed details. A failed refresh retains the last valid local entry and its source timestamps. The local cache resets with the development server. The client checks robots.txt hourly, allows one request at a time, spaces requests by three seconds, and applies an eight-second request timeout. It stops on access denial and pauses on rate limiting. The existing Vercel Runtime Cache and cron jobs continue to serve IPO Guru.
+Validated results are cached for five minutes for the catalog and open details, 30 minutes for upcoming details, 15 minutes for closed details and 24 hours for listed details. Production builds and Vercel use the same Next.js Data Cache as IPO Watch, at the parsed-record layer, with separate cache keys for Preview and Production. Failed refreshes preserve previous data and source timestamps. The shared HTTP client checks robots.txt hourly, allows one request at a time per instance, spaces requests by three seconds, and applies an eight-second request timeout. It stops that instance on access denial and honors rate-limit pauses. The app's speculative HTML warm-up uses the catalog without fetching Alphave details. Cold requests on separate Vercel instances can still overlap.
 
 The public crawler rules permit the IPO page paths checked at the time of development. Production automation and public redistribution still require applicable rights. No production Alphave connectivity test has been performed.
+
+### Approved Vercel preview
+
+After confirming Alphave's applicable automated access and redistribution rights, enable Vercel Deployment Protection and set these variables for **Preview only**, scoped to the test branch where supported.
+
+```env
+IPO_DATA_PROVIDER=alphave
+ALPHAVE_ALLOW_PRODUCTION=true
+SITE_URL=https://<protected-preview-url>
+```
+
+`SITE_URL` is optional for connectivity and sets canonical URLs. Alphave needs neither an API key nor a cron secret. Deploy the approved preview, open `/ipo-gmp-today` and one populated IPO detail, then check Vercel function logs for robots, HTTP 403 or 429, timeout, or parsing errors. Confirm that Alphave attribution and real records appear and that a second visit within the cache window serves the same source timestamps. Stop the check if Alphave denies access.
+
+IPO Guru stays the default. Its protected cron jobs and Runtime Cache remain available for rollback. To disable Alphave in an environment, restore `IPO_DATA_PROVIDER=ipoguru`, remove `ALPHAVE_ALLOW_PRODUCTION`, and redeploy with the existing IPO Guru configuration.

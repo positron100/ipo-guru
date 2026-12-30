@@ -4,6 +4,7 @@ import { deriveIpo } from "../gmp.ts";
 import { AlphaveClient } from "./alphave/client.ts";
 import { parseCatalog, parseDetail } from "./alphave/parse.ts";
 import { AlphaveProvider } from "./alphave/provider.ts";
+import { ScraperHttpClient } from "./scraper-http.ts";
 
 const now = new Date("2026-08-12T06:00:00Z");
 const row = {
@@ -67,6 +68,38 @@ test("Alphave uses an explicitly reported final issue price from listing copy", 
   assert.equal(parseDetail(listed, row.slug, now).listing.issuePrice, null);
 });
 
+test("Alphave caches validated catalog and detail results across provider instances", async () => {
+  const entries = new Map<string, unknown>();
+  const keys: string[] = [];
+  const persistent = async <T>(key: string, seconds: number, load: () => Promise<T>) => {
+    keys.push(`${key}@${seconds}`);
+    if (entries.has(key)) return entries.get(key) as T;
+    const value = await load();
+    entries.set(key, value);
+    return value;
+  };
+  let calls = 0;
+  const client = {
+    async page(path: string) {
+      calls++;
+      return path === "/ipo" ? catalog : flight({ ...row, status: "listed" });
+    },
+  };
+  const first = new AlphaveProvider(client, persistent);
+  const second = new AlphaveProvider(client, persistent);
+  const initial = await first.fetchUpcomingIpos();
+  assert.equal((await second.fetchUpcomingIpos()).fetchedAt, initial.fetchedAt);
+  const detail = await first.fetchIpoDetails(row.slug);
+  assert.deepEqual(await second.fetchIpoDetails(row.slug), detail);
+  assert.equal(calls, 2);
+  assert.equal(keys.filter((key) => key === "catalog@300").length, 2);
+  assert.equal(keys.filter((key) => key.startsWith(`detail:${row.slug}@`)).length, 2);
+  await assert.rejects(new AlphaveProvider({ async page() { return "bad HTML"; } }, async (_key, _seconds, load) => {
+    const result = await load();
+    assert.fail(`Malformed results must not reach the cache: ${result}`);
+  }).fetchUpcomingIpos(), { kind: "parse" });
+});
+
 const robots = "User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /backend/\n";
 const response = (body: string, status = 200, type = "text/html", extra = {}) =>
   new Response(body, { status, headers: { "content-type": type, ...extra } });
@@ -94,4 +127,22 @@ test("Alphave checks specific crawler rules and rejects other routes before send
   await assert.rejects(client.page("/api/ipos"), { kind: "config" });
   await assert.rejects(client.page("/ipo"), { kind: "blocked" });
   assert.deepEqual(paths, ["/robots.txt"]);
+});
+
+test("Shared HTTP client preserves IPO Watch cache settings and HTML memo", async () => {
+  const requests: { path: string; next: unknown }[] = [];
+  const origin = "https://watch.example";
+  const client = new ScraperHttpClient({
+    origin, name: "IPO Watch", userAgent: "Example", timeoutMs: 1000,
+    minRequestGapMs: 0, maxRetries: 0, blockedBackoffSeconds: 60,
+  }, async (url, init) => {
+    const path = new URL(String(url)).pathname;
+    requests.push({ path, next: (init as { next?: unknown })?.next });
+    return path === "/robots.txt" ? response(robots, 200, "text/plain") : response("x".repeat(500));
+  });
+  await Promise.all([client.getHtml(origin + "/listing/", 300, true), client.getHtml(origin + "/listing/", 300, true)]);
+  assert.deepEqual(requests, [
+    { path: "/robots.txt", next: { revalidate: 86_400, tags: ["ipowatch"] } },
+    { path: "/listing/", next: { revalidate: 300, tags: ["ipowatch"] } },
+  ]);
 });
