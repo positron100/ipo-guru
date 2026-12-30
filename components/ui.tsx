@@ -69,8 +69,8 @@ export const CardGrid = ({ children }: { children: React.ReactNode }) => (
   <CardStagger inView gap={0.04} className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6 2xl:grid-cols-4">{children}</CardStagger>
 );
 
-export const Section = ({ title, children, note, action }: { title: string; children: React.ReactNode; note?: string; action?: { href: string; label: string } }) => (
-  <section className="mt-12 sm:mt-16 lg:mt-24">
+export const Section = ({ title, children, note, action, className = "" }: { title: string; children: React.ReactNode; note?: string; action?: { href: string; label: string }; className?: string }) => (
+  <section className={`mt-12 sm:mt-16 lg:mt-24 ${className}`}>
     <CardPop inView y={14} scale={0.94}>
       <div className="mb-6 flex flex-col items-start gap-3 sm:flex-row sm:items-end sm:justify-between sm:gap-4 lg:mb-8">
         <div>

@@ -1010,6 +1010,22 @@ body:has([data-no-footer]) footer { display: none; }
   .scroll-card { animation: none !important; opacity: 1 !important; transform: none !important; }
 }
 
+/* Track the section's edges so even a tall mobile matrix stays fully visible
+   while reading it. Nested cards share the section's fade. */
+@keyframes subscription-scroll-fade {
+  entry 0%, exit 100% { opacity: 0.35; }
+  entry 100%, exit 0% { opacity: 1; }
+}
+@supports (animation-timeline: view()) {
+  @media (width < 48rem) and (prefers-reduced-motion: no-preference) {
+    .subscription-scroll {
+      animation: subscription-scroll-fade linear both;
+      animation-timeline: view();
+    }
+    .subscription-scroll .scroll-card { animation: none; }
+  }
+}
+
 /* Touch: every control gets a >=44px hit area by growing an invisible ::after, so the visible layout is untouched and desktop (fine pointer)
    is unaffected. .hit = small round controls; .hit-y = pills in a row (vertical growth only, so neighbours never overlap);
    .hit-text = standalone text links (about 21px tall). */

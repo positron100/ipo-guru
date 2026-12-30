@@ -203,7 +203,7 @@ export default async function Page({ params }: Props) {
         <Timeline stages={timeline} />
       </Section>
 
-      <Section title="Subscription" note="Investor demand across the issue.">
+      <Section title="Subscription" note="Investor demand across the issue." className="subscription-scroll">
         {ipo.subscription && buildSubscription(ipo.subscription) ? (
           <SubscriptionSection data={ipo.subscription} />
         ) : ipo.subscriptionTotalX !== null ? (
